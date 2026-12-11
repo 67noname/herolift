@@ -2,7 +2,7 @@ import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
 import { Geist, Geist_Mono } from 'next/font/google'
 import './globals.css'
-import Script from 'next/script'
+import { LanguageProvider } from '@/components/language-provider'
 import SoundProvider from '@/components/SoundProvider'
 
 const geistSans = Geist({ variable: '--font-geist-sans', subsets: ['latin'] })
@@ -12,11 +12,12 @@ const geistMono = Geist_Mono({
 })
 
 export const metadata: Metadata = {
-  title: 'Bench Press Tracker',
+  title: 'HeroLift',
   description: 'Track and analyze your bench press workouts',
   generator: 'v0.app',
   icons: {
     icon: [
+      { url: '/favicon.ico?v=2', sizes: '16x16 32x32 48x48', type: 'image/x-icon' },
       {
         url: '/icon-192.png',
         sizes: '192x192',
@@ -30,16 +31,14 @@ export const metadata: Metadata = {
     ],
     apple: '/apple-touch-icon.png',
   },
-  manifest: '/manifest.json',
+  manifest: '/manifest.json?v=2',
 }
 
 export const viewport: Viewport = {
   colorScheme: 'dark',
-  themeColor: [{ media: '(prefers-color-scheme: dark)', color: '#A8FF35' }],
+  themeColor: '#050505',
   width: 'device-width',
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
   viewportFit: 'cover',
 }
 
@@ -49,25 +48,24 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" className={`dark ${geistSans.variable} ${geistMono.variable} bg-background`}>
+    <html lang="ru" suppressHydrationWarning className={`dark ${geistSans.variable} ${geistMono.variable} bg-background`}>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: `
+          const root = document.documentElement;
+          try {
+            const language = localStorage.getItem('language');
+            root.lang = language === 'ru' || language === 'en' ? language : (/^ru(?:-|$)/i.test(navigator.language) ? 'ru' : 'en');
+            root.dataset.theme = localStorage.getItem('theme') || 'graphite';
+            const color = root.dataset.theme === 'mono' ? '#000000' : root.dataset.theme === 'green' ? '#07120a' : '#050505';
+            document.querySelector('meta[name="theme-color"]')?.setAttribute('content', color);
+          } catch {}
+        ` }} />
+      </head>
       <body className="font-sans antialiased bg-background text-foreground">
-        <Script id="theme-init" strategy="beforeInteractive">
-  {`
-    try {
-      const theme = localStorage.getItem('theme');
 
-      if (theme === 'green' || theme === 'mono') {
-        document.documentElement.setAttribute('data-theme', theme);
-      } else {
-        document.documentElement.removeAttribute('data-theme');
-      }
-    } catch {}
-  `}
-</Script>
-        
-<SoundProvider>
-  {children}
-</SoundProvider>
+        <SoundProvider>
+          <LanguageProvider>{children}</LanguageProvider>
+        </SoundProvider>
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>
     </html>

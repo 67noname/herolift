@@ -7,14 +7,16 @@ import { WorkoutEditor } from '@/components/workout/workout-editor';
 import { FloatingButton } from '@/components/layout/floating-button';
 import { motion } from 'framer-motion';
 import { Calendar } from 'lucide-react';
-import { t } from '@/lib/i18n';
+import { useLanguage } from '@/components/language-provider';
 
 interface HomePageProps {
   workouts: Workout[];
-  onWorkoutAdded: (workout: Workout) => void;
+  onWorkoutAdded: (workout: Workout) => Promise<void>;
 }
 
 export function HomePage({ workouts, onWorkoutAdded }: HomePageProps) {
+  const { t, language, label, weight: weightText, dateText } = useLanguage();
+
   const [showEditor, setShowEditor] = useState(false);
   const [newRecord, setNewRecord] = useState<{
   weight: number;
@@ -28,7 +30,7 @@ const sortedWorkouts = [...workouts].sort(
 
 const lastWorkout = sortedWorkouts[0];
 
-const bestSet = lastWorkout
+const bestSet = lastWorkout?.sets.length
   ? lastWorkout.sets.reduce((max, set) =>
       set.weight > max.weight ? set : max
     )
@@ -45,12 +47,13 @@ const currentBestWeight =
 
 const maxWeight = currentBestWeight;
 
-const handleWorkoutSave = (workout: Workout) => {
+const handleWorkoutSave = async (workout: Workout) => {
   const workoutBestWeight =
     workout.sets.length > 0
       ? Math.max(...workout.sets.map((set) => set.weight))
       : 0;
 
+  await onWorkoutAdded(workout);
   if (workoutBestWeight > currentBestWeight) {
     setNewRecord({
       weight: workoutBestWeight,
@@ -60,7 +63,6 @@ const handleWorkoutSave = (workout: Workout) => {
     setNewRecord(null);
   }
 
-  onWorkoutAdded(workout);
   setShowEditor(false);
 };
 
@@ -82,17 +84,17 @@ const handleWorkoutSave = (workout: Workout) => {
     <div className="flex items-start justify-between gap-3">
       <div>
         <h3 className="font-bold text-primary mb-1">
-          🏆 Новый рекорд!
+          🏆 {t.ui.newRecord}
         </h3>
 
         <p className="text-sm text-foreground">
-          Ты обновил максимум: {newRecord.weight} {t.common.lbs}
+          {t.ui.newMaximum} {weightText(newRecord.weight)} {t.common.lbs}
         </p>
 
         {newRecord.previousWeight > 0 && (
           <p className="text-xs text-muted-foreground mt-1">
-            Было: {newRecord.previousWeight} {t.common.lbs} · Прирост: +
-            {newRecord.weight - newRecord.previousWeight} {t.common.lbs}
+            {t.ui.previous} {weightText(newRecord.previousWeight)} {t.common.lbs} · {t.ui.gain} +
+            {weightText(newRecord.weight - newRecord.previousWeight)} {t.common.lbs}
           </p>
         )}
       </div>
@@ -121,13 +123,13 @@ const handleWorkoutSave = (workout: Workout) => {
             <div className="space-y-3 text-sm">
               <div className="flex justify-between items-center">
                 <span className="text-muted-foreground">{t.home.date}:</span>
-                <span className="text-foreground font-medium">{lastWorkout.date}</span>
+                <span className="text-foreground font-medium">{dateText(lastWorkout.date)}</span>
               </div>
               {bestSet && (
                 <div className="flex justify-between items-center">
                   <span className="text-muted-foreground">{t.home.bestSet}:</span>
                   <span className="text-primary font-bold">
-                    {bestSet.weight} {t.common.lbs} × {bestSet.reps}
+                    {weightText(bestSet.weight)} {t.common.lbs} × {bestSet.reps}
                   </span>
                 </div>
               )}
@@ -138,7 +140,7 @@ const handleWorkoutSave = (workout: Workout) => {
               <div className="flex justify-between items-center">
                 <span className="text-muted-foreground">{t.home.feeling}:</span>
                 <span className="text-primary font-medium capitalize">
-                  {lastWorkout.feeling}
+                  {label(lastWorkout.feeling)}
                 </span>
               </div>
             </div>
@@ -159,7 +161,7 @@ const handleWorkoutSave = (workout: Workout) => {
                 🏆 {t.home.bestDay}
               </span>
             </div>
-            <p className="text-2xl font-bold text-primary">{maxWeight}</p>
+            <p className="text-2xl font-bold text-primary">{weightText(maxWeight)}</p>
             <p className="text-xs text-muted-foreground mt-1">{t.common.lbs}</p>
           </motion.div>
 
@@ -175,7 +177,7 @@ const handleWorkoutSave = (workout: Workout) => {
                 📊 {t.home.avgWeight}
               </span>
             </div>
-            <p className="text-2xl font-bold text-primary">{stats.averageWeight}</p>
+            <p className="text-2xl font-bold text-primary">{weightText(stats.averageWeight)}</p>
             <p className="text-xs text-muted-foreground mt-1">{t.common.lbs}</p>
           </motion.div>
 
@@ -191,7 +193,7 @@ const handleWorkoutSave = (workout: Workout) => {
                 💪 {t.home.totalTonnage}
               </span>
             </div>
-            <p className="text-2xl font-bold text-primary">{stats.totalTonnage}</p>
+            <p className="text-2xl font-bold text-primary">{weightText(stats.totalTonnage)}</p>
             <p className="text-xs text-muted-foreground mt-1">{t.common.lbs}</p>
           </motion.div>
 
@@ -208,7 +210,7 @@ const handleWorkoutSave = (workout: Workout) => {
               </span>
             </div>
             <p className="text-2xl font-bold text-primary">{stats.totalWorkouts}</p>
-            <p className="text-xs text-muted-foreground mt-1">тренировок</p>
+            <p className="text-xs text-muted-foreground mt-1">{t.ui.workouts}</p>
           </motion.div>
         </div>
 

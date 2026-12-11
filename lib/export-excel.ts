@@ -1,3 +1,5 @@
+import { formatDate, formatWeight, type Language } from './format';
+import { en, ru } from './i18n';
 import type { Workout } from './types';
 
 const encoder = new TextEncoder();
@@ -100,9 +102,9 @@ function zip(files: Record<string, string>): ArrayBuffer {
   return buffer;
 }
 
-export function createWorkoutExcel(workouts: Workout[]): ArrayBuffer {
+export function createWorkoutExcel(workouts: Workout[], language: Language = 'ru'): ArrayBuffer {
   if (workouts.length > 1048575) {
-    throw new Error('Слишком много тренировок для одного листа Excel.');
+    throw new Error(language === 'ru' ? 'Слишком много тренировок для одного листа Excel.' : 'Too many workouts for one worksheet.');
   }
 
   const feelings: Record<string, string> = {
@@ -115,17 +117,21 @@ export function createWorkoutExcel(workouts: Workout[]): ArrayBuffer {
     exhausted: 'Без сил',
   };
 
+  const t = language === 'ru' ? ru : en;
   const rows = [
-    ['Дата', 'Подходы (кг × повторения)', 'Самочувствие', 'Теги', 'Заметка'],
+    [t.editor.date, `${t.editor.sets} (${t.common.lbs} × ${t.editor.reps})`, t.editor.feeling, t.editor.tags, t.editor.notes],
     ...[...workouts]
       .sort((a, b) => a.date.localeCompare(b.date))
       .map((workout) => [
-        workout.date,
+        formatDate(workout.date, language),
         workout.sets
-          .map((set) => `${set.weight} × ${set.reps}`)
+          .map((set) => `${formatWeight(set.weight, language)} × ${set.reps}`)
           .join('; '),
-        feelings[workout.feeling] ?? workout.feeling ?? '',
-        (workout.tags ?? []).join('; '),
+        (language === 'ru' ? feelings[workout.feeling] : undefined) ?? workout.feeling ?? '',
+        (workout.tags ?? []).map(tag => {
+          const key = (['technique', 'unload', 'strength', 'easy'] as const).find(k => ru.editor[k] === tag);
+          return key ? t.editor[key] : tag;
+        }).join('; '),
         workout.notes ?? '',
       ]),
   ];
@@ -135,7 +141,7 @@ export function createWorkoutExcel(workouts: Workout[]): ArrayBuffer {
       const address = `${String.fromCharCode(65 + column)}${index + 1}`;
 
       if (value.length > 32767) {
-        throw new Error(`Слишком длинный текст в ячейке ${address}.`);
+        throw new Error(language === 'ru' ? `Слишком длинный текст в ячейке ${address}.` : `Text in cell ${address} is too long.`);
       }
 
       return value === ''
@@ -161,7 +167,7 @@ export function createWorkoutExcel(workouts: Workout[]): ArrayBuffer {
       `<Relationships xmlns="${relations}"><Relationship Id="rId1" Type="${office}/officeDocument" Target="xl/workbook.xml"/></Relationships>`,
 
     'xl/workbook.xml':
-      `<workbook xmlns="${main}" xmlns:r="${office}"><sheets><sheet name="Тренировки" sheetId="1" r:id="rId1"/></sheets></workbook>`,
+      `<workbook xmlns="${main}" xmlns:r="${office}"><sheets><sheet name="${language === 'ru' ? 'Тренировки' : 'Workouts'}" sheetId="1" r:id="rId1"/></sheets></workbook>`,
 
     'xl/_rels/workbook.xml.rels':
       `<Relationships xmlns="${relations}"><Relationship Id="rId1" Type="${office}/worksheet" Target="worksheets/sheet1.xml"/></Relationships>`,
@@ -171,8 +177,8 @@ export function createWorkoutExcel(workouts: Workout[]): ArrayBuffer {
   });
 }
 
-export function downloadWorkoutExcel(workouts: Workout[]) {
-  const blob = new Blob([createWorkoutExcel(workouts)], {
+export function downloadWorkoutExcel(workouts: Workout[], language: Language = 'ru') {
+  const blob = new Blob([createWorkoutExcel(workouts, language)], {
     type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
   });
 

@@ -4,9 +4,11 @@ import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Mail, Loader } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
-import { t } from '@/lib/i18n';
+import { useLanguage } from '@/components/language-provider';
 
 export function LoginPage() {
+  const { t, language, label } = useLanguage();
+
   const [email, setEmail] = useState('');
   const [submitted, setSubmitted] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -37,7 +39,7 @@ export function LoginPage() {
         {/* Header */}
         <div className="text-center mb-8">
           <h1 className="text-4xl font-bold text-primary mb-2">💪 HeroLift</h1>
-          <p className="text-muted-foreground">Трекер силовых тренировок</p>
+          <p className="text-muted-foreground">{t.ui.strengthWorkoutTracker}</p>
         </div>
 
         {/* Login Form */}
@@ -80,18 +82,18 @@ export function LoginPage() {
               {isLoading ? (
                 <>
                   <Loader size={20} className="animate-spin" />
-                  Отправка...
+                  {t.ui.sending}
                 </>
               ) : (
                 <>
                   <Mail size={20} />
-                  Отправить ссылку
+                  {t.ui.sendLink}
                 </>
               )}
             </button>
 
             <p className="text-xs text-muted-foreground text-center">
-              Мы отправим вам магическую ссылку на электронную почту
+              {t.ui.weLlEmailYouASign}
             </p>
           </motion.form>
         ) : (
@@ -101,12 +103,12 @@ export function LoginPage() {
             className="bg-card/40 border border-border/20 backdrop-blur-sm rounded-2xl p-6 text-center space-y-4"
           >
             <div className="text-4xl mb-4">✅</div>
-            <h2 className="text-lg font-bold text-primary">Проверьте электронную почту</h2>
+            <h2 className="text-lg font-bold text-primary">{t.ui.checkYourEmail}</h2>
             <p className="text-sm text-muted-foreground">
-              Мы отправили магическую ссылку на <strong>{email}</strong>
+              {language === 'ru' ? 'Мы отправили ссылку для входа на' : 'We sent a sign-in link to'} <strong>{email}</strong>
             </p>
             <p className="text-xs text-muted-foreground">
-              Откройте письмо и нажмите на ссылку, чтобы войти
+              {t.ui.openTheEmailAndFollowThe}
             </p>
             <button
               onClick={() => {
@@ -115,7 +117,7 @@ export function LoginPage() {
               }}
               className="w-full py-2 bg-secondary text-foreground font-medium rounded-lg hover:bg-secondary/80 transition-colors text-sm"
             >
-              ← Вернуться
+              ← {t.ui.back}
             </button>
           </motion.div>
         )}

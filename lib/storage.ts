@@ -92,9 +92,9 @@ export const calculateStats = (workouts: Workout[]): Stats => {
 
   return {
     totalWorkouts: workouts.length,
-    totalTonnage: Math.round(totalTonnage),
+    totalTonnage: totalTonnage,
     personalBest,
-    averageWeight: totalSets > 0 ? Math.round(totalWeight / totalSets) : 0,
+    averageWeight: totalSets > 0 ? totalWeight / totalSets : 0,
     workoutsThisWeek,
     workoutsThisMonth,
     totalSets,

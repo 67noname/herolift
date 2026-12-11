@@ -23,22 +23,6 @@ export const authService = {
     }
   },
 
-  async getCurrentUser() {
-    try {
-      const supabase = getSupabase();
-      if (!supabase) {
-        return null;
-      }
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-      return user;
-    } catch (error) {
-      console.error('[v0] Get user error:', error);
-      return null;
-    }
-  },
-
   async logout() {
     try {
       const supabase = getSupabase();
@@ -64,7 +48,7 @@ export const authService = {
 
   const {
     data: { subscription },
-  } = supabase.auth.onAuthStateChange((_event, session) => {
+  } = supabase.auth.onAuthStateChange((_event: string, session: {user: import('@supabase/supabase-js').User} | null) => {
     callback(session?.user ?? null);
   });
 

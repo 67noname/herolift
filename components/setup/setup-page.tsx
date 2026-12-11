@@ -2,9 +2,11 @@
 
 import { motion } from 'framer-motion';
 import { AlertCircle, Copy, Check } from 'lucide-react';
+import { useLanguage } from '@/components/language-provider';
 import { useState } from 'react';
 
 export function SetupPage() {
+  const { language } = useLanguage();
   const [copied, setCopied] = useState<string | null>(null);
 
   const copyToClipboard = (text: string, id: string) => {
@@ -22,11 +24,11 @@ export function SetupPage() {
       >
         <div className="flex items-center gap-3 mb-6">
           <AlertCircle className="text-primary" size={28} />
-          <h1 className="text-3xl font-bold text-primary">Setup Required</h1>
+          <h1 className="text-3xl font-bold text-primary">{language === 'ru' ? 'Требуется настройка' : 'Setup Required'}</h1>
         </div>
 
         <p className="text-foreground mb-8">
-          HeroLift requires Supabase to be configured. Follow these steps to get started:
+          {language === 'ru' ? 'Для работы HeroLift подключите Supabase.' : 'HeroLift requires Supabase to be configured. Follow these steps to get started:'}
         </p>
 
         <div className="space-y-6">
@@ -41,10 +43,10 @@ export function SetupPage() {
               <span className="flex items-center justify-center w-6 h-6 rounded-full bg-primary text-primary-foreground text-sm">
                 1
               </span>
-              Create Supabase Project
+              {language === 'ru' ? 'Создайте проект Supabase' : 'Create Supabase Project'}
             </h2>
             <p className="text-muted-foreground text-sm mb-3">
-              Go to{' '}
+              {language === 'ru' ? 'Откройте' : 'Go to'}{' '}
               <a
                 href="https://supabase.com"
                 target="_blank"
@@ -53,7 +55,7 @@ export function SetupPage() {
               >
                 supabase.com
               </a>{' '}
-              and create a new project
+              {language === 'ru' ? 'и создайте проект' : 'and create a new project'}
             </p>
           </motion.div>
 
@@ -68,10 +70,10 @@ export function SetupPage() {
               <span className="flex items-center justify-center w-6 h-6 rounded-full bg-primary text-primary-foreground text-sm">
                 2
               </span>
-              Run SQL Migration
+              {language === 'ru' ? 'Примените миграцию SQL' : 'Run SQL Migration'}
             </h2>
             <p className="text-muted-foreground text-sm mb-3">
-              Copy the SQL migration file and paste it in Supabase SQL Editor:
+              {language === 'ru' ? 'Скопируйте SQL-миграцию в редактор SQL Supabase.' : 'Copy the SQL migration file and paste it in Supabase SQL Editor:'}
             </p>
             <button
               onClick={() => copyToClipboard('migrations/001_create_workouts_tables.sql', 'migration')}
@@ -79,7 +81,7 @@ export function SetupPage() {
             >
               {copied === 'migration' ? (
                 <>
-                  <Check size={14} /> Copied!
+                  <Check size={14} /> {language === 'ru' ? 'Скопировано!' : 'Copied!'}
                 </>
               ) : (
                 <>
@@ -100,21 +102,21 @@ export function SetupPage() {
               <span className="flex items-center justify-center w-6 h-6 rounded-full bg-primary text-primary-foreground text-sm">
                 3
               </span>
-              Set Environment Variables
+              {language === 'ru' ? 'Задайте переменные окружения' : 'Set Environment Variables'}
             </h2>
             <p className="text-muted-foreground text-sm mb-4">
-              In your Vercel project settings, add these environment variables:
+              {language === 'ru' ? 'Добавьте переменные окружения в настройках проекта Vercel.' : 'In your Vercel project settings, add these environment variables:'}
             </p>
             <div className="space-y-2">
               <div className="bg-background/50 p-3 rounded font-mono text-xs text-foreground">
-                <div className="text-muted-foreground">Key:</div>
+                <div className="text-muted-foreground">{language === 'ru' ? 'Ключ:' : 'Key:'}</div>
                 <div className="text-primary">NEXT_PUBLIC_SUPABASE_URL</div>
-                <div className="text-muted-foreground mt-2">Value: (from Supabase Project Settings)</div>
+                <div className="text-muted-foreground mt-2">{language === 'ru' ? 'Значение из настроек проекта Supabase' : 'Value: (from Supabase Project Settings)'}</div>
               </div>
               <div className="bg-background/50 p-3 rounded font-mono text-xs text-foreground">
-                <div className="text-muted-foreground">Key:</div>
+                <div className="text-muted-foreground">{language === 'ru' ? 'Ключ:' : 'Key:'}</div>
                 <div className="text-primary">NEXT_PUBLIC_SUPABASE_ANON_KEY</div>
-                <div className="text-muted-foreground mt-2">Value: (from Supabase Project Settings)</div>
+                <div className="text-muted-foreground mt-2">{language === 'ru' ? 'Значение из настроек проекта Supabase' : 'Value: (from Supabase Project Settings)'}</div>
               </div>
             </div>
           </motion.div>
@@ -130,17 +132,17 @@ export function SetupPage() {
               <span className="flex items-center justify-center w-6 h-6 rounded-full bg-primary text-primary-foreground text-sm">
                 4
               </span>
-              Deploy
+              {language === 'ru' ? 'Опубликуйте проект' : 'Deploy'}
             </h2>
             <p className="text-muted-foreground text-sm">
-              After setting environment variables, redeploy your application to activate Supabase authentication
+              {language === 'ru' ? 'После настройки переменных опубликуйте приложение заново для включения авторизации Supabase.' : 'After setting environment variables, redeploy your application to activate Supabase authentication'}
             </p>
           </motion.div>
         </div>
 
         <div className="mt-8 p-4 bg-primary/10 border border-primary/20 rounded-lg">
           <p className="text-sm text-foreground">
-            Once configured, refresh this page to start using HeroLift with your workouts automatically synced across devices.
+            {language === 'ru' ? 'После настройки обновите страницу. Тренировки будут синхронизироваться между устройствами.' : 'Once configured, refresh this page to start using HeroLift with your workouts automatically synced across devices.'}
           </p>
         </div>
       </motion.div>

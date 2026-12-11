@@ -2,6 +2,8 @@
 
 import { createClient } from '@supabase/supabase-js';
 
+import { serviceFetch } from './network';
+
 let supabase: any = null;
 let cachedUrl: string | null = null;
 
@@ -15,7 +17,7 @@ export function getSupabase() {
 
   // Create new client if not cached or URL changed
   if (supabase === null || cachedUrl !== supabaseUrl) {
-    supabase = createClient(supabaseUrl, supabaseAnonKey);
+    supabase = createClient(supabaseUrl, supabaseAnonKey, { global: { fetch: serviceFetch } });
     cachedUrl = supabaseUrl;
   }
 

@@ -10,7 +10,9 @@ import {
   Trash2,
 } from 'lucide-react';
 import { WorkoutEditor } from '@/components/workout/workout-editor';
-import { t } from '@/lib/i18n';
+import { networkMessage } from '@/lib/network';
+import { DateInput } from '@/components/ui/date-input';
+import { useLanguage } from '@/components/language-provider';
 
 interface HistoryPageProps {
   workouts: Workout[];
@@ -23,6 +25,8 @@ export function HistoryPage({
   onWorkoutDeleted,
   onWorkoutUpdated,
 }: HistoryPageProps) {
+  const { t, language, label, weight: weightText, dateText } = useLanguage();
+
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [editingWorkout, setEditingWorkout] = useState<Workout | null>(
     null
@@ -40,7 +44,7 @@ export function HistoryPage({
     )
   )
     .filter((tag) => tag.trim() !== '')
-    .sort((a, b) => a.localeCompare(b, 'ru'));
+    .sort((a, b) => a.localeCompare(b, language));
 
   const activeFilterCount =
     Number(selectedTag !== '') +
@@ -85,7 +89,7 @@ export function HistoryPage({
     if (deletingId) return;
 
     const confirmed = window.confirm(
-      'Удалить эту тренировку вместе со всеми подходами? Отменить удаление нельзя.'
+      t.ui.permanentlyDeleteThisWorkoutAndAll
     );
 
     if (!confirmed) return;
@@ -97,16 +101,16 @@ export function HistoryPage({
       setExpandedId(null);
     } catch (error) {
       console.error('Ошибка удаления тренировки:', error);
-      alert('Не удалось удалить тренировку. Попробуй ещё раз.');
+      alert(networkMessage(error, language));
     } finally {
       setDeletingId(null);
     }
   };
 
   const emptyMessage = invalidDateRange
-    ? 'Проверь даты в фильтрах.'
+    ? t.ui.checkYourDateFilters
     : activeFilterCount > 0
-      ? 'По выбранным фильтрам тренировок нет.'
+      ? t.ui.noWorkoutsMatchTheFilters
       : t.history.noWorkouts;
 
   return (
@@ -141,7 +145,7 @@ export function HistoryPage({
               <SlidersHorizontal size={18} />
 
               <span>
-                Фильтры
+                {t.ui.filters}
                 {activeFilterCount > 0
                   ? ` (${activeFilterCount})`
                   : ''}
@@ -161,7 +165,7 @@ export function HistoryPage({
                 onClick={resetFilters}
                 className="px-3 py-2 text-sm text-muted-foreground hover:text-primary transition-colors"
               >
-                Сбросить
+                {t.ui.reset}
               </button>
             )}
           </div>
@@ -172,29 +176,29 @@ export function HistoryPage({
             className="mt-3 p-4 bg-card/40 border border-border/20 rounded-2xl space-y-4"
           >
             <label className="block text-sm text-muted-foreground">
-              Тег
+              {t.ui.tag}
 
               <div className="relative mt-2">
   <select
-    value={selectedTag}
+    value={label(selectedTag)}
     onChange={(event) => {
       setSelectedTag(event.target.value);
       setExpandedId(null);
     }}
     className="block w-full min-w-0 appearance-none bg-background border border-border/50 rounded-xl pl-4 pr-12 py-3 text-foreground focus:outline-none focus:border-primary"
   >
-    <option value="">Все теги</option>
+    <option value="">{t.ui.allTags}</option>
 
     {selectedTag &&
       !availableTags.includes(selectedTag) && (
         <option value={selectedTag}>
-          {selectedTag}
+          {label(selectedTag)}
         </option>
       )}
 
     {availableTags.map((tag) => (
       <option key={tag} value={tag}>
-        {tag}
+        {label(tag)}
       </option>
     ))}
   </select>
@@ -209,10 +213,9 @@ export function HistoryPage({
 
             <div className="grid grid-cols-2 gap-3">
               <label className="block min-w-0 text-sm text-muted-foreground">
-                С даты
+                {t.ui.from}
 
-                <input
-                  type="date"
+                <DateInput
                   value={dateFrom}
                   aria-invalid={invalidDateRange}
                   aria-describedby={
@@ -229,10 +232,9 @@ export function HistoryPage({
               </label>
 
               <label className="block min-w-0 text-sm text-muted-foreground">
-                По дату
+                {t.ui.through}
 
-                <input
-                  type="date"
+                <DateInput
                   value={dateTo}
                   aria-invalid={invalidDateRange}
                   aria-describedby={
@@ -256,7 +258,7 @@ export function HistoryPage({
               role="alert"
               className="mt-3 text-sm text-red-400"
             >
-              Дата начала должна быть не позже даты окончания.
+              {t.ui.theStartDateMustBeOn}
             </p>
           )}
 
@@ -265,7 +267,7 @@ export function HistoryPage({
               aria-live="polite"
               className="mt-3 text-xs text-muted-foreground"
             >
-              Показано: {sortedWorkouts.length} из {workouts.length}
+              {t.ui.showing} {sortedWorkouts.length} {language === 'ru' ? 'из' : 'of'} {workouts.length}
             </p>
           )}
         </div>
@@ -311,17 +313,17 @@ export function HistoryPage({
                     <div className="flex items-center justify-between gap-3">
                       <div>
                         <p className="font-semibold text-foreground">
-                          {workout.date}
+                          {dateText(workout.date)}
                         </p>
 
                         <p className="text-sm text-muted-foreground capitalize">
-                          {workout.feeling}
+                          {label(workout.feeling)}
                         </p>
                       </div>
 
                       <div className="text-right">
                         <p className="font-bold text-primary">
-                          {maxWeight} {t.common.lbs}
+                          {weightText(maxWeight)} {t.common.lbs}
                         </p>
 
                         <p className="text-xs text-muted-foreground">
@@ -338,7 +340,7 @@ export function HistoryPage({
                               key={`${tag}-${tagIndex}`}
                               className="max-w-full break-words px-2.5 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs"
                             >
-                              {tag}
+                              {label(tag)}
                             </span>
                           )
                         )}
@@ -354,7 +356,7 @@ export function HistoryPage({
                               key={setIndex}
                               className="px-2 py-1 rounded-lg bg-secondary text-xs"
                             >
-                              {set.weight}×{set.reps}
+                              {weightText(set.weight)}×{set.reps}
                             </span>
                           ))}
 
@@ -371,7 +373,7 @@ export function HistoryPage({
                     <div className="bg-card/40 border border-border/20 backdrop-blur-sm p-4 rounded-2xl mt-2 space-y-3">
                       <div>
                         <h4 className="font-semibold text-primary mb-2">
-                          Все подходы
+                          {t.ui.allSets}
                         </h4>
 
                         <div className="space-y-2">
@@ -385,12 +387,12 @@ export function HistoryPage({
                               </span>
 
                               <span className="font-medium text-sm">
-                                {set.weight} {t.common.lbs} ×{' '}
+                                {weightText(set.weight)} {t.common.lbs} ×{' '}
                                 {set.reps}
                               </span>
 
                               <span className="text-xs text-primary">
-                                {set.weight * set.reps}{' '}
+                                {weightText(set.weight * set.reps)}{' '}
                                 {t.common.lbs}
                               </span>
                             </div>
@@ -401,21 +403,21 @@ export function HistoryPage({
                       <div className="grid grid-cols-2 gap-2">
                         <div className="py-2 px-3 bg-secondary/50 rounded-lg text-center">
                           <p className="text-xs text-muted-foreground">
-                            Общий тоннаж
+                            {t.ui.totalTonnage}
                           </p>
 
                           <p className="font-bold text-primary">
-                            {totalTonnage} {t.common.lbs}
+                            {weightText(totalTonnage)} {t.common.lbs}
                           </p>
                         </div>
 
                         <div className="py-2 px-3 bg-secondary/50 rounded-lg text-center">
                           <p className="text-xs text-muted-foreground">
-                            Максимальный вес
+                            {t.ui.maximumWeight}
                           </p>
 
                           <p className="font-bold text-primary">
-                            {maxWeight} {t.common.lbs}
+                            {weightText(maxWeight)} {t.common.lbs}
                           </p>
                         </div>
                       </div>
@@ -423,7 +425,7 @@ export function HistoryPage({
                       {workout.notes && (
                         <div>
                           <p className="text-xs text-muted-foreground mb-1">
-                            Заметки
+                            {t.ui.notes}
                           </p>
 
                           <p className="text-sm text-foreground whitespace-pre-wrap break-words">
@@ -444,8 +446,8 @@ export function HistoryPage({
                           <Trash2 size={18} />
 
                           {deletingId === workout.id
-                            ? 'Удаление…'
-                            : 'Удалить тренировку'}
+                            ? t.ui.deleting
+                            : t.ui.deleteWorkout}
                         </button>
 
                         <button
@@ -454,8 +456,8 @@ export function HistoryPage({
                           onClick={() =>
                             setEditingWorkout(workout)
                           }
-                          aria-label="Изменить тренировку"
-                          title="Изменить тренировку"
+                          aria-label={t.ui.editWorkout}
+                          title={t.ui.editWorkout}
                           className="w-12 shrink-0 flex items-center justify-center bg-secondary/50 hover:bg-primary/15 border border-primary/20 text-primary rounded-xl transition-colors disabled:opacity-50"
                         >
                           <Pencil size={20} />

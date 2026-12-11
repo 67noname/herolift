@@ -4,13 +4,15 @@ import { Workout } from '@/lib/types';
 import { calculateStats } from '@/lib/storage';
 import { motion } from 'framer-motion';
 import { Medal, Zap, TrendingUp, Flame } from 'lucide-react';
-import { t } from '@/lib/i18n';
+import { useLanguage } from '@/components/language-provider';
 
 interface RecordsPageProps {
   workouts: Workout[];
 }
 
 export function RecordsPage({ workouts }: RecordsPageProps) {
+  const { t, language, weight: weightText } = useLanguage();
+
   const stats = calculateStats(workouts);
 
   // Find PRs by weight
@@ -55,7 +57,7 @@ export function RecordsPage({ workouts }: RecordsPageProps) {
           animate={{ opacity: 1 }}
           className="text-center py-12 mt-6"
         >
-          <p className="text-muted-foreground">No records yet. Start lifting!</p>
+          <p className="text-muted-foreground">{t.ui.noRecordsYetStartLifting}</p>
         </motion.div>
       ) : (
         <>
@@ -67,11 +69,11 @@ export function RecordsPage({ workouts }: RecordsPageProps) {
               className="bg-card/40 border border-border/20 backdrop-blur-sm p-6 rounded-2xl hover:bg-card/60 hover:border-border/40 transition-all duration-300"
             >
               <div className="flex items-center justify-between mb-3">
-                <span className="text-sm text-muted-foreground">Personal Best (1RM)</span>
+                <span className="text-sm text-muted-foreground">{t.ui.personalBest1Rm}</span>
                 <Medal size={24} className="text-primary drop-shadow-lg drop-shadow-primary/50" />
               </div>
-              <p className="text-4xl font-bold neon-text">{pr1rm}</p>
-              <p className="text-xs text-muted-foreground mt-2">lbs</p>
+              <p className="text-4xl font-bold neon-text">{weightText(pr1rm)}</p>
+              <p className="text-xs text-muted-foreground mt-2">{t.common.lbs}</p>
             </motion.div>
 
             <motion.div
@@ -81,11 +83,11 @@ export function RecordsPage({ workouts }: RecordsPageProps) {
               className="bg-card/40 border border-border/20 backdrop-blur-sm p-6 rounded-2xl hover:bg-card/60 hover:border-border/40 transition-all duration-300"
             >
               <div className="flex items-center justify-between mb-3">
-                <span className="text-sm text-muted-foreground">Highest Tonnage (Session)</span>
+                <span className="text-sm text-muted-foreground">{t.ui.highestTonnageSession}</span>
                 <TrendingUp size={24} className="text-primary" />
               </div>
-              <p className="text-4xl font-bold neon-text">{prHighestTonnage}</p>
-              <p className="text-xs text-muted-foreground mt-2">lbs</p>
+              <p className="text-4xl font-bold neon-text">{weightText(prHighestTonnage)}</p>
+              <p className="text-xs text-muted-foreground mt-2">{t.common.lbs}</p>
             </motion.div>
 
             <motion.div
@@ -95,11 +97,11 @@ export function RecordsPage({ workouts }: RecordsPageProps) {
               className="bg-card/40 border border-border/20 backdrop-blur-sm p-6 rounded-2xl hover:bg-card/60 hover:border-border/40 transition-all duration-300"
             >
               <div className="flex items-center justify-between mb-3">
-                <span className="text-sm text-muted-foreground">Most Reps (Single Set)</span>
+                <span className="text-sm text-muted-foreground">{t.ui.mostRepsSingleSet}</span>
                 <Zap size={24} className="text-primary" />
               </div>
               <p className="text-4xl font-bold neon-text">{prMostReps}</p>
-              <p className="text-xs text-muted-foreground mt-2">reps</p>
+              <p className="text-xs text-muted-foreground mt-2">{t.common.reps}</p>
             </motion.div>
           </div>
 
@@ -111,7 +113,7 @@ export function RecordsPage({ workouts }: RecordsPageProps) {
               transition={{ delay: 0.3 }}
               className="bg-card/40 border border-border/20 backdrop-blur-sm p-6 rounded-2xl hover:bg-card/60 hover:border-border/40 transition-all duration-300"
             >
-              <h3 className="font-semibold neon-text mb-4">Top Weight Lifts</h3>
+              <h3 className="font-semibold neon-text mb-4">{t.ui.topWeightLifts}</h3>
               <div className="space-y-3">
                 {topWeights.map(([weight, reps], idx) => (
                   <motion.div
@@ -124,13 +126,13 @@ export function RecordsPage({ workouts }: RecordsPageProps) {
                     <div className="flex items-center gap-3">
                       <span className="text-lg font-bold neon-text">#{idx + 1}</span>
                       <div>
-                        <p className="font-semibold text-foreground">{weight} lbs</p>
+                        <p className="font-semibold text-foreground">{weightText(Number(weight))} {t.common.lbs}</p>
                         <p className="text-xs text-muted-foreground">
-                          {reps} rep{reps !== 1 ? 's' : ''} max
+                          {reps} {t.common.reps}
                         </p>
                       </div>
                     </div>
-                    <span className="text-primary font-bold">{weight * reps}</span>
+                    <span className="text-primary font-bold">{weightText(Number(weight) * reps)}</span>
                   </motion.div>
                 ))}
               </div>
@@ -144,23 +146,23 @@ export function RecordsPage({ workouts }: RecordsPageProps) {
             transition={{ delay: 0.5 }}
             className="bg-card/40 border border-border/20 backdrop-blur-sm p-6 rounded-2xl hover:bg-card/60 hover:border-border/40 transition-all duration-300 mt-6"
           >
-            <h3 className="font-semibold neon-text mb-4">All-Time Stats</h3>
+            <h3 className="font-semibold neon-text mb-4">{t.ui.allTimeStats}</h3>
             <div className="grid grid-cols-2 gap-4">
               <div className="text-center">
-                <p className="text-sm text-muted-foreground mb-1">Total Workouts</p>
+                <p className="text-sm text-muted-foreground mb-1">{t.ui.totalWorkouts}</p>
                 <p className="text-2xl font-bold neon-text">{stats.totalWorkouts}</p>
               </div>
               <div className="text-center">
-                <p className="text-sm text-muted-foreground mb-1">Total Sets</p>
+                <p className="text-sm text-muted-foreground mb-1">{t.ui.totalSets}</p>
                 <p className="text-2xl font-bold neon-text">{stats.totalSets}</p>
               </div>
               <div className="text-center">
-                <p className="text-sm text-muted-foreground mb-1">Total Tonnage</p>
-                <p className="text-2xl font-bold neon-text">{stats.totalTonnage}</p>
+                <p className="text-sm text-muted-foreground mb-1">{t.ui.totalTonnageText}</p>
+                <p className="text-2xl font-bold neon-text">{weightText(stats.totalTonnage)}</p>
               </div>
               <div className="text-center">
-                <p className="text-sm text-muted-foreground mb-1">Avg Weight</p>
-                <p className="text-2xl font-bold neon-text">{stats.averageWeight}</p>
+                <p className="text-sm text-muted-foreground mb-1">{t.ui.avgWeight}</p>
+                <p className="text-2xl font-bold neon-text">{weightText(stats.averageWeight)}</p>
               </div>
             </div>
           </motion.div>

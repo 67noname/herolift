@@ -1,0 +1,58 @@
+export const messages = {
+  offline: ['Проверьте подключение к интернету.', 'Check your internet connection.'],
+  timeout: ['Сервис не ответил за 10 секунд. Повторите попытку.', 'The service did not respond within 10 seconds. Try again.'],
+  network: ['Не удалось подключиться к сервису. Проверьте сеть. Если используете VPN, попробуйте переподключиться.', 'Could not connect to the service. Check your network. If you use a VPN, try reconnecting it.'],
+  unavailable: ['Сервис временно недоступен.', 'The service is temporarily unavailable.'],
+  auth: ['Сеанс истёк. Войдите снова.', 'Your session has expired. Sign in again.'],
+  invalidLogin: ['Не удалось подтвердить вход. Запросите новую ссылку.', 'Could not verify sign-in. Request a new link.'],
+  permission: ['Недостаточно прав для этого действия.', 'You do not have permission for this action.'],
+  limit: ['Слишком много запросов. Попробуйте позже.', 'Too many requests. Try again later.'],
+  server: ['Ошибка сервера. Попробуйте позже.', 'The server encountered an error. Try again later.'],
+  database: ['Не удалось выполнить операцию в базе данных.', 'The database could not complete this operation.'],
+  unknown: ['Не удалось выполнить запрос. Попробуйте ещё раз.', 'The request failed. Try again.'],
+} as const;
+export function networkMessage(error: unknown, language: 'en' | 'ru') {
+  const e = error as { code?: string; status?: number; message?: string } | null;
+  const status = e?.status;
+  const code = e?.code ?? '';
+  let kind: keyof typeof messages = 'unknown';
+  if (code in messages && Object.hasOwn(messages, code)) kind = code as keyof typeof messages;
+  else if (['otp_expired','bad_jwt','session_not_found','refresh_token_not_found','invalid_credentials'].includes(code)) kind = 'invalidLogin';
+  else if (status === 401 || code === 'PGRST301') kind = 'auth';
+  else if (status === 403 || code === '42501') kind = 'permission';
+  else if (status === 429) kind = 'limit';
+  else if ([502, 503, 504].includes(status ?? 0)) kind = 'unavailable';
+  else if (status && status >= 500) kind = 'server';
+  else if (/^[0-9A-Z]{5}$|^PGRST/.test(code)) kind = 'database';
+  else if (error instanceof TypeError) kind = 'network';
+  return messages[kind][language === 'en' ? 1 : 0];
+}
+
+// Supabase's REST and auth clients both understand JSON error responses.
+export async function serviceFetch(input: RequestInfo | URL, init?: RequestInit) {
+  const controller = new AbortController();
+  const signal = init?.signal ? AbortSignal.any([init.signal, controller.signal]) : controller.signal;
+  const timer = setTimeout(() => controller.abort(), 10000);
+  try {
+    const response = await fetch(input, { ...init, signal });
+    // Keep the deadline active while reading the body.
+    const body = response.body ? await response.arrayBuffer() : null;
+    if (!response.ok) {
+      const original = new TextDecoder().decode(body ?? new ArrayBuffer(0));
+      let detail;
+      try { detail = JSON.parse(original); } catch {}
+      const status = response.status;
+      const code = status === 401 ? 'auth' : status === 403 ? 'permission' : status === 429 ? 'limit' :
+        [502,503,504].includes(status) ? 'unavailable' : status >= 500 ? 'server' : detail?.code ?? 'unknown';
+      return Response.json({ ...detail, code, message: detail?.message ?? code }, { status });
+    }
+    return new Response(body, { status: response.status, headers: response.headers });
+  } catch (error) {
+    if (init?.signal?.aborted) throw error;
+    const code = controller.signal.aborted ? 'timeout' : navigator.onLine ? 'network' : 'offline';
+    const isAuth = String(input).includes('/auth/v1/');
+    return Response.json({ code, message: code }, { status: isAuth ? 503 : 400 });
+  } finally {
+    clearTimeout(timer);
+  }
+}

@@ -2,13 +2,15 @@
 
 import { Home, History, BarChart3, Trophy, Settings } from 'lucide-react';
 import { motion } from 'framer-motion';
-import { t } from '@/lib/i18n';
+import { useLanguage } from '@/components/language-provider';
 
 interface BottomNavProps {
   currentTab: string;
   onTabChange: (tab: string) => void;
 }
 
+export function BottomNav({ currentTab, onTabChange }: BottomNavProps) {
+  const { t, language, label } = useLanguage();
 const tabs = [
   { id: 'home', label: t.nav.home, icon: Home },
   { id: 'history', label: t.nav.history, icon: History },
@@ -17,7 +19,7 @@ const tabs = [
   { id: 'settings', label: t.nav.settings, icon: Settings },
 ];
 
-export function BottomNav({ currentTab, onTabChange }: BottomNavProps) {
+
   return (
     <motion.nav
       initial={{ y: 100 }}

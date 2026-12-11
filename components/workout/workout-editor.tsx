@@ -1,10 +1,14 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Workout, WorkoutSet } from '@/lib/types';
 import { motion } from 'framer-motion';
 import { Plus, Trash2, X } from 'lucide-react';
-import { t } from '@/lib/i18n';
+import { networkMessage } from '@/lib/network';
+import { storedWeight, displayWeight } from '@/lib/format';
+import { ru } from '@/lib/i18n';
+import { DateInput } from '@/components/ui/date-input';
+import { useLanguage } from '@/components/language-provider';
 
 interface WorkoutEditorProps {
   initialWorkout?: Workout;
@@ -12,6 +16,12 @@ interface WorkoutEditorProps {
   onClose: () => void;
 }
 
+export function WorkoutEditor({
+  initialWorkout,
+  onSave,
+  onClose,
+}: WorkoutEditorProps) {
+  const { t, language, label } = useLanguage();
 const feelingOptions = [
   { key: 'excellent', emoji: '😀', label: t.home.excellent },
   { key: 'good', emoji: '🙂', label: t.home.good },
@@ -20,17 +30,19 @@ const feelingOptions = [
 ];
 
 const tagOptions = [
-  t.editor.technique,
-  t.editor.unload,
-  t.editor.strength,
-  t.editor.easy,
+  ru.editor.technique,
+  ru.editor.unload,
+  ru.editor.strength,
+  ru.editor.easy,
 ];
 
-export function WorkoutEditor({
-  initialWorkout,
-  onSave,
-  onClose,
-}: WorkoutEditorProps) {
+
+  useEffect(() => {
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = previous; };
+  }, []);
+  const [workoutId] = useState(() => initialWorkout?.id ?? crypto.randomUUID());
   const [date, setDate] = useState(() => {
     if (initialWorkout) return initialWorkout.date;
 
@@ -106,7 +118,7 @@ export function WorkoutEditor({
       )
     ) {
       setError(
-        'Проверь каждый подход: вес должен быть больше нуля, повторения — целым положительным числом. Лишний подход можно удалить.'
+        t.ui.enterAPositiveWeightAndA
       );
       return;
     }
@@ -116,7 +128,7 @@ export function WorkoutEditor({
 
     try {
       await onSave({
-        id: initialWorkout?.id ?? crypto.randomUUID(),
+        id: workoutId,
         date,
         sets: sets.map((set) => ({ ...set })),
         feeling,
@@ -128,14 +140,7 @@ export function WorkoutEditor({
     } catch (err) {
       console.error('Ошибка сохранения тренировки:', err);
 
-      const message =
-        err instanceof Error
-          ? err.message
-          : typeof err === 'object' && err !== null && 'message' in err
-            ? String(err.message)
-            : 'Не удалось сохранить тренировку. Попробуй ещё раз.';
-
-      setError(message);
+      setError(networkMessage(err, language));
     } finally {
       savingRef.current = false;
       setSaving(false);
@@ -162,21 +167,21 @@ export function WorkoutEditor({
         exit={{ y: 500 }}
         transition={{ type: 'spring', damping: 30 }}
         onClick={(event) => event.stopPropagation()}
-        className="w-full bg-card border-t border-border/20 rounded-t-3xl max-h-[95dvh] overflow-y-auto"
+        className="w-full bg-card border-t border-border/20 rounded-t-3xl max-h-[95dvh] overflow-y-auto max-w-2xl mx-auto"
       >
         <div className="sticky top-0 z-10 bg-card border-b border-border/20 flex items-center justify-between p-4">
           <h2
             id="workout-editor-title"
             className="text-lg font-bold text-primary"
           >
-            {initialWorkout ? 'Изменить тренировку' : t.editor.addWorkout}
+            {initialWorkout ? t.ui.editWorkout : t.editor.addWorkout}
           </h2>
 
           <button
             type="button"
             onClick={closeEditor}
             disabled={saving}
-            aria-label="Закрыть"
+            aria-label={t.ui.close}
             className="p-2 hover:bg-secondary/50 rounded-lg disabled:opacity-50"
           >
             <X size={20} className="text-muted-foreground" />
@@ -198,8 +203,7 @@ export function WorkoutEditor({
 
           <label className="block text-xs text-muted-foreground">
             📅 {t.editor.date}
-            <input
-              type="date"
+            <DateInput
               value={date}
               onChange={(event) => setDate(event.target.value)}
               className={`${inputClass} mt-2`}
@@ -222,17 +226,17 @@ export function WorkoutEditor({
                   </span>
 
                   <label className="flex-1 min-w-0 text-xs text-muted-foreground">
-                    {t.editor.weight}
+                    {t.editor.weight} ({t.common.lbs})
                     <input
                       type="number"
                       min="0"
                       step="any"
-                      value={set.weight || ''}
+                      value={Number(displayWeight(set.weight, language).toFixed(6)) || ''}
                       onChange={(event) =>
                         updateSet(
                           index,
                           'weight',
-                          Number(event.target.value)
+                          storedWeight(Number(event.target.value), language)
                         )
                       }
                       className={`${inputClass} mt-1`}
@@ -258,7 +262,7 @@ export function WorkoutEditor({
                   {sets.length > 1 && (
                     <button
                       type="button"
-                      aria-label={`Удалить подход ${index + 1}`}
+                      aria-label={`${t.editor.removeSet} ${index + 1}`}
                       onClick={() =>
                         setSets((previous) =>
                           previous.filter((_, i) => i !== index)
@@ -295,7 +299,7 @@ export function WorkoutEditor({
 
             {!feelingOptions.some((option) => option.key === feeling) && (
               <p className="text-sm text-foreground mb-2">
-                Сохранённое самочувствие: {feeling}
+                {language === 'ru' ? 'Сохранённое самочувствие' : 'Saved feeling'}: {feeling}
               </p>
             )}
 
@@ -337,7 +341,7 @@ export function WorkoutEditor({
                       : 'bg-secondary/50 text-foreground'
                   }`}
                 >
-                  {tag}
+                  {label(tag)}
                 </button>
               ))}
             </div>
@@ -359,7 +363,7 @@ export function WorkoutEditor({
             disabled={saving}
             className="w-full py-3 bg-primary text-primary-foreground font-bold rounded-lg text-sm mb-4 disabled:opacity-50"
           >
-            {saving ? 'Сохранение…' : t.editor.save}
+            {saving ? t.ui.saving : t.editor.save}
           </button>
         </fieldset>
       </motion.div>

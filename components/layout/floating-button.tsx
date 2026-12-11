@@ -1,5 +1,6 @@
 'use client';
 
+import { useLanguage } from '@/components/language-provider';
 import { Plus } from 'lucide-react';
 import { motion } from 'framer-motion';
 
@@ -8,8 +9,10 @@ interface FloatingButtonProps {
 }
 
 export function FloatingButton({ onClick }: FloatingButtonProps) {
+  const { t } = useLanguage();
   return (
     <motion.button
+      aria-label={t.editor.addWorkout}
       onClick={onClick}
       whileHover={{ scale: 1.1 }}
       whileTap={{ scale: 0.95 }}

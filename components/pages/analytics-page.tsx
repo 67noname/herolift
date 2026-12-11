@@ -1,5 +1,6 @@
 'use client';
 
+import { displayWeight } from '@/lib/format';
 import { useState } from 'react';
 import { Workout } from '@/lib/types';
 import { getWorkoutsByDateRange, calculateStats } from '@/lib/storage';
@@ -16,7 +17,7 @@ import {
   Tooltip,
   Legend,
 } from 'chart.js';
-import { t } from '@/lib/i18n';
+import { useLanguage } from '@/components/language-provider';
 
 ChartJS.register(
   CategoryScale,
@@ -34,6 +35,8 @@ interface AnalyticsPageProps {
 }
 
 export function AnalyticsPage({ workouts }: AnalyticsPageProps) {
+  const { t, language, label, weight: weightText, dateText } = useLanguage();
+
   const [period, setPeriod] = useState<'week' | 'month'>('month');
 
   const getDateRange = () => {
@@ -58,8 +61,10 @@ const periodWorkouts = [...getWorkoutsByDateRange(workouts, start, end)].sort(
 const stats = calculateStats(periodWorkouts);
 
   // Prepare chart data
+  const styles = getComputedStyle(document.documentElement);
+  const color = (token: string) => styles.getPropertyValue('--' + token).trim();
   const chartData = {
-    labels: periodWorkouts.map((w) => w.date),
+    labels: periodWorkouts.map((w) => dateText(w.date)),
     maxWeightData: periodWorkouts.map((w) => Math.max(...w.sets.map((s) => s.weight), 0)),
     tonnageData: periodWorkouts.map((w) => w.sets.reduce((acc, s) => acc + s.weight * s.reps, 0)),
   };
@@ -68,14 +73,14 @@ const stats = calculateStats(periodWorkouts);
     labels: chartData.labels,
     datasets: [
       {
-        label: 'Max Weight (lbs)',
-        data: chartData.maxWeightData,
-        borderColor: '#A8FF35',
-        backgroundColor: 'rgba(168, 255, 53, 0.1)',
+        label: t.editor.weight + ' (' + t.common.lbs + ')',
+        data: chartData.maxWeightData.map(value => displayWeight(value, language)),
+        borderColor: color('chart-1'),
+        backgroundColor: color('chart-1'),
         tension: 0.4,
         fill: true,
-        pointBackgroundColor: '#A8FF35',
-        pointBorderColor: '#050505',
+        pointBackgroundColor: color('chart-1'),
+        pointBorderColor: color('background'),
         pointBorderWidth: 2,
         pointRadius: 4,
         pointHoverRadius: 6,
@@ -87,10 +92,10 @@ const stats = calculateStats(periodWorkouts);
     labels: chartData.labels,
     datasets: [
       {
-        label: 'Tonnage (lbs)',
-        data: chartData.tonnageData,
-        backgroundColor: '#A8FF35',
-        borderColor: '#88dd22',
+        label: t.history.tonnage + ' (' + t.common.lbs + ')',
+        data: chartData.tonnageData.map(value => displayWeight(value, language)),
+        backgroundColor: color('chart-1'),
+        borderColor: color('chart-2'),
         borderWidth: 1,
         borderRadius: 8,
       },
@@ -98,12 +103,13 @@ const stats = calculateStats(periodWorkouts);
   };
 
   const chartOptions = {
+    locale: language,
     responsive: true,
     maintainAspectRatio: true,
     plugins: {
       legend: {
         labels: {
-          color: '#f5f5f5',
+          color: color('foreground'),
           usePointStyle: true,
         },
       },
@@ -112,18 +118,18 @@ const stats = calculateStats(periodWorkouts);
       y: {
         backgroundColor: 'transparent',
         grid: {
-          color: 'rgba(255, 255, 255, 0.1)',
+          color: color('border'),
         },
         ticks: {
-          color: '#a0a0a0',
+          color: color('muted-foreground'),
         },
       },
       x: {
         grid: {
-          color: 'rgba(255, 255, 255, 0.05)',
+          color: color('border'),
         },
         ticks: {
-          color: '#a0a0a0',
+          color: color('muted-foreground'),
         },
       },
     },
@@ -166,7 +172,7 @@ const stats = calculateStats(periodWorkouts);
           className="bg-card/40 border border-border/20 backdrop-blur-sm p-4 rounded-2xl hover:bg-card/60 hover:border-border/40 transition-all duration-300"
         >
           <p className="text-xs text-muted-foreground mb-1">{t.analytics.avgWeight}</p>
-          <p className="text-2xl font-bold text-primary">{stats.averageWeight}</p>
+          <p className="text-2xl font-bold text-primary">{weightText(stats.averageWeight)}</p>
           <p className="text-xs text-muted-foreground">{t.common.lbs}</p>
         </motion.div>
 
@@ -178,7 +184,7 @@ const stats = calculateStats(periodWorkouts);
         >
           <p className="text-xs text-muted-foreground mb-1">{t.analytics.workoutCount}</p>
           <p className="text-2xl font-bold text-primary">{stats.totalWorkouts}</p>
-          <p className="text-xs text-muted-foreground">тренировок</p>
+          <p className="text-xs text-muted-foreground">{t.ui.workouts}</p>
         </motion.div>
       </div>
 
@@ -203,7 +209,7 @@ const stats = calculateStats(periodWorkouts);
             transition={{ delay: 0.3 }}
             className="bg-card/40 border border-border/20 backdrop-blur-sm p-4 rounded-2xl hover:bg-card/60 hover:border-border/40 transition-all duration-300"
           >
-            <h3 className="font-semibold neon-text mb-4">Tonnage by Workout</h3>
+            <h3 className="font-semibold neon-text mb-4">{t.ui.tonnageByWorkout}</h3>
             <div style={{ maxHeight: '300px', position: 'relative' }}>
               <Bar data={barChartConfig} options={chartOptions} />
             </div>
@@ -215,7 +221,7 @@ const stats = calculateStats(periodWorkouts);
           animate={{ opacity: 1 }}
           className="text-center py-12"
         >
-          <p className="text-muted-foreground">No data for this period</p>
+          <p className="text-muted-foreground">{t.ui.noDataForThisPeriod}</p>
         </motion.div>
       )}
     </div>

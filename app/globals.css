@@ -273,3 +273,41 @@
 .safe-area-inset-b {
   padding-bottom: env(safe-area-inset-bottom);
 }
+
+* { scrollbar-width: none; }
+*::-webkit-scrollbar { display: none; }
+input[type='date'] {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 2.75rem;
+  padding-inline: 1rem;
+  color-scheme: dark;
+}
+input[type='date']::-webkit-calendar-picker-indicator { margin-inline-end: .25rem; }
+[role='dialog'] { overscroll-behavior: contain; padding-bottom: env(safe-area-inset-bottom); }
+@media (max-width: 360px) {
+  [role='dialog'] .grid-cols-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (min-width: 768px) {
+  main > div.px-4 { max-width: 64rem; margin-inline: auto; }
+}
+
+.date-control { display: block; position: relative; min-width: 0; }
+.date-control input { appearance: none; padding-inline-end: 2.75rem; }
+.date-control svg {
+  position: absolute;
+  inset-inline-end: 1rem;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.date-control input::-webkit-calendar-picker-indicator {
+  position: absolute;
+  inset-inline-end: .5rem;
+  width: 2rem;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}

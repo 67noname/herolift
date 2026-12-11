@@ -2,7 +2,8 @@
 
 import { Trash2, Image, LogOut, Loader, FileSpreadsheet } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { t } from '@/lib/i18n';
+import { networkMessage } from '@/lib/network';
+import { useLanguage } from '@/components/language-provider';
 import { useAuth } from '@/hooks/useAuth';
 import type { Workout } from '@/lib/types';
 import { downloadWorkoutExcel } from '@/lib/export-excel';
@@ -25,6 +26,8 @@ export function SettingsPage({
   error,
   onClearAllWorkouts,
 }: SettingsPageProps) {
+  const { t, language, setLanguage, syncFailed, weight } = useLanguage();
+
   const [isExporting, setIsExporting] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
@@ -53,6 +56,8 @@ export function SettingsPage({
 
   const changeTheme = (newTheme: AppTheme) => {
     setTheme(newTheme);
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content',
+      newTheme === 'green' ? '#07120a' : newTheme === 'mono' ? '#000000' : '#050505');
     localStorage.setItem('theme', newTheme);
 
     if (newTheme === 'green' || newTheme === 'mono') {
@@ -71,23 +76,23 @@ export function SettingsPage({
     if (loading) return;
 
     if (error) {
-      alert('Не удалось загрузить тренировки. Обнови страницу.');
+      alert(t.ui.couldNotLoadWorkoutsRetryLoading);
       return;
     }
 
     if (workouts.length === 0) {
-      alert('Нет загруженных тренировок для экспорта.');
+      alert(t.ui.noWorkoutsToExport);
       return;
     }
 
     try {
-      downloadWorkoutExcel(workouts);
+      downloadWorkoutExcel(workouts, language);
     } catch (err) {
       console.error('Ошибка экспорта Excel:', err);
       alert(
         err instanceof Error
           ? err.message
-          : 'Не удалось создать Excel-файл.'
+          : t.ui.couldNotCreateSpreadsheet
       );
     }
   };
@@ -98,8 +103,8 @@ export function SettingsPage({
     if (loading || error) {
       alert(
         loading
-          ? 'Тренировки ещё загружаются. Попробуй через пару секунд.'
-          : 'Не удалось загрузить тренировки. Обнови страницу.'
+          ? t.ui.workoutsAreLoadingTryAgainShortly
+          : t.ui.couldNotLoadWorkoutsRetryLoading
       );
       return;
     }
@@ -114,14 +119,16 @@ export function SettingsPage({
       const ctx = canvas.getContext('2d');
 
       if (!ctx) {
-        throw new Error('Не удалось создать изображение.');
+        throw new Error(t.ui.couldNotCreateTheImage);
       }
 
-      const accent = '#A8FF35';
+      const styles = getComputedStyle(document.documentElement);
+      const color = (name: string) => styles.getPropertyValue('--' + name).trim();
+      const accent = color('primary');
       const fontFamily = 'Arial, Helvetica, sans-serif';
 
       const formatNumber = (value: number) =>
-        value.toLocaleString('ru-RU', {
+        value.toLocaleString(language, {
           maximumFractionDigits: 2,
         });
 
@@ -213,28 +220,28 @@ export function SettingsPage({
       );
 
       const averageWeight =
-        totalSets > 0 ? Math.round(sumWeights / totalSets) : 0;
+        totalSets > 0 ? sumWeights / totalSets : 0;
 
       const stats = [
         {
-          label: 'Личный рекорд',
-          value: `${formatNumber(personalBest)} кг`,
+          label: t.ui.personalBest,
+          value: `${weight(personalBest)} ${t.common.lbs}`,
         },
         {
-          label: 'Средний вес',
-          value: `${formatNumber(averageWeight)} кг`,
+          label: t.ui.averageWeight,
+          value: `${weight(averageWeight)} ${t.common.lbs}`,
         },
         {
-          label: 'Общий тоннаж',
-          value: `${formatNumber(totalTonnage)} кг`,
+          label: t.ui.totalTonnage,
+          value: `${weight(totalTonnage)} ${t.common.lbs}`,
         },
         {
-          label: 'Тренировок',
+          label: t.ui.workoutsText,
           value: formatNumber(totalWorkouts),
         },
       ];
 
-      ctx.fillStyle = '#050505';
+      ctx.fillStyle = color('background');
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
       drawText(
@@ -249,11 +256,11 @@ export function SettingsPage({
       );
 
       drawText(
-        'За всё время',
+        t.ui.allTimeStats,
         540,
         200,
         28,
-        '#A3A3A3',
+        color('muted-foreground'),
         952,
         false,
         'center'
@@ -272,10 +279,10 @@ export function SettingsPage({
 
         roundedRect(x, y, cardWidth, cardHeight, 32);
 
-        ctx.fillStyle = '#121212';
+        ctx.fillStyle = color('card');
         ctx.fill();
 
-        ctx.strokeStyle = 'rgba(168, 255, 53, 0.22)';
+        ctx.strokeStyle = color('border');
         ctx.lineWidth = 2;
         ctx.stroke();
 
@@ -284,7 +291,7 @@ export function SettingsPage({
           centerX,
           y + 82,
           38,
-          '#E0E0E0',
+          color('foreground'),
           cardWidth - 64,
           true,
           'center'
@@ -305,11 +312,11 @@ export function SettingsPage({
       const today = new Date();
 
       drawText(
-        `Дата выгрузки: ${today.toLocaleDateString('ru-RU')}`,
+        `${language === 'ru' ? 'Дата выгрузки' : 'Export date'}: ${today.toLocaleDateString(language)}`,
         540,
         968,
         24,
-        '#808080',
+        color('muted-foreground'),
         952,
         false,
         'center'
@@ -320,7 +327,7 @@ export function SettingsPage({
           if (result) {
             resolve(result);
           } else {
-            reject(new Error('Не удалось сформировать PNG.'));
+            reject(new Error(t.ui.couldNotCreatePng));
           }
         }, 'image/png');
       });
@@ -343,7 +350,7 @@ export function SettingsPage({
       alert(
         err instanceof Error
           ? err.message
-          : 'Не удалось сохранить изображение.'
+          : t.ui.couldNotSaveImage
       );
     } finally {
       setIsExporting(false);
@@ -356,21 +363,22 @@ export function SettingsPage({
       setShowDeleteConfirm(false);
     } catch (err) {
       console.error('Ошибка удаления данных:', err);
-      alert('Не удалось удалить данные. Попробуй ещё раз.');
+      alert(networkMessage(err, language));
     }
   };
 
   const handleLogout = async () => {
     try {
       setIsLoggingOut(true);
-      await logout();
+      const result = await logout();
+      if (!result.success) throw new Error(result.error);
 
       if (onLogout) {
         onLogout();
       }
     } catch (err) {
       console.error('Ошибка выхода:', err);
-      alert('Не удалось выйти из аккаунта. Попробуй ещё раз.');
+      alert(err instanceof Error ? err.message : networkMessage(err, language));
     } finally {
       setIsLoggingOut(false);
     }
@@ -401,7 +409,7 @@ export function SettingsPage({
             </h3>
 
             <p className="text-sm text-muted-foreground">
-              📊 Поделиться результатами
+              📊 {t.ui.shareResults}
             </p>
           </div>
 
@@ -419,11 +427,11 @@ export function SettingsPage({
         >
           <div className="text-left">
             <h3 className="font-semibold text-foreground group-hover:text-primary transition-colors">
-              Экспорт Excel
+              {t.ui.exportExcel}
             </h3>
 
             <p className="text-sm text-muted-foreground">
-              Все тренировки в файле .xlsx
+              {t.ui.allWorkoutsInAnXlsxFile}
             </p>
           </div>
 
@@ -433,15 +441,29 @@ export function SettingsPage({
           />
         </button>
 
+        <section className="bg-card/40 border border-border/20 backdrop-blur-sm p-6 rounded-2xl">
+          <h3 className="font-semibold mb-4">🌐 {language === 'ru' ? 'Язык приложения' : 'App language'}</h3>
+          <div className="flex bg-secondary rounded-full p-1">
+            {(['ru', 'en'] as const).map(code => (
+              <button type="button" key={code} lang={code} aria-pressed={language === code}
+                onClick={() => setLanguage(code)}
+                className={`flex-1 py-2 rounded-full text-sm font-medium ${language === code ? 'bg-primary text-primary-foreground' : 'text-muted-foreground'}`}>
+                {code === 'ru' ? 'Русский' : 'English'}
+              </button>
+            ))}
+          </div>
+          {syncFailed && <p role="alert">{language === 'ru' ? 'Язык сохранён на устройстве. Повторите выбор для синхронизации.' : 'Language saved on this device. Select it again to retry sync.'}</p>}
+        </section>
+
         <div className="bg-card/40 border border-border/20 backdrop-blur-sm p-6 rounded-2xl">
           <div className="flex items-center justify-between mb-4">
             <div>
               <h3 className="font-semibold text-foreground">
-                🎨 Тема приложения
+                🎨 {t.ui.appTheme}
               </h3>
 
               <p className="text-sm text-muted-foreground">
-                Выберите оформление HeroLift
+                {t.ui.chooseYourHeroliftTheme}
               </p>
             </div>
           </div>
@@ -489,11 +511,11 @@ export function SettingsPage({
           <div className="flex items-center justify-between mb-4">
             <div>
               <h3 className="font-semibold text-foreground">
-                🔊 Звуки
+                🔊 {t.ui.sounds}
               </h3>
 
               <p className="text-sm text-muted-foreground">
-                Управление звуками приложения
+                {t.ui.manageAppSounds}
               </p>
             </div>
           </div>
@@ -508,7 +530,7 @@ export function SettingsPage({
                   : 'text-muted-foreground'
               }`}
             >
-              Вкл все
+              {t.ui.allOn}
             </button>
 
             <button
@@ -520,7 +542,7 @@ export function SettingsPage({
                   : 'text-muted-foreground'
               }`}
             >
-              Выкл все
+              {t.ui.allOff}
             </button>
           </div>
         </div>
@@ -533,11 +555,11 @@ export function SettingsPage({
         >
           <div className="text-left">
             <h3 className="font-semibold text-destructive group-hover:text-destructive/80 transition-colors">
-              Выход
+              {t.ui.signOut}
             </h3>
 
             <p className="text-sm text-muted-foreground">
-              Завершить сеанс
+              {t.ui.endThisSession}
             </p>
           </div>
 
@@ -565,7 +587,7 @@ export function SettingsPage({
             </h3>
 
             <p className="text-sm text-muted-foreground">
-              🗑️ Удалить все навсегда
+              🗑️ {t.ui.permanentlyDeleteAllWorkouts}
             </p>
           </div>
 
@@ -582,7 +604,7 @@ export function SettingsPage({
             </p>
 
             <p className="text-sm text-muted-foreground mb-4">
-              Это действие необратимо. Все данные о тренировках будут удалены.
+              {t.ui.thisPermanentlyDeletesAllYourWorkout}
             </p>
 
             <div className="flex gap-3">
@@ -616,7 +638,7 @@ export function SettingsPage({
         </p>
 
         <p className="text-xs text-muted-foreground mt-3">
-          ✨ Премиум трекер тренировок
+          ✨ {t.ui.premiumWorkoutTracker}
         </p>
       </div>
     </div>

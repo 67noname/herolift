@@ -1,118 +1,42 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { dbService } from '@/lib/db';
-import { Workout } from '@/lib/types';
+import type { Workout } from '@/lib/types';
 
 export function useWorkouts(userId: string | null) {
   const [workouts, setWorkouts] = useState<Workout[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  // Load workouts on mount or when userId changes
+  const [owner, setOwner] = useState<string | null>(null);
+  const [error, setError] = useState<unknown>(null);
+  const [attempt, setAttempt] = useState(0);
+  const retry = useCallback(() => { setError(null); setOwner(null); setAttempt(n => n + 1); }, []);
   useEffect(() => {
-    if (!userId) {
-      setWorkouts([]);
-      return;
-    }
+    let active = true;
+    setOwner(null);
+    setWorkouts([]);
+    setError(null);
+    if (userId) dbService.getWorkouts().then(data => {
+      if (active) { setWorkouts(data); setOwner(userId); }
+    }).catch(cause => { if (active) setError(cause); });
+    return () => { active = false; };
+  }, [userId, attempt]);
 
-    const loadWorkouts = async () => {
-      try {
-        setLoading(true);
-        setError(null);
-        const data = await dbService.getWorkouts();
-        setWorkouts(data);
-      } catch (err) {
-        const message = err instanceof Error ? err.message : 'Failed to load workouts';
-        setError(message);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    loadWorkouts();
-
-    // Subscribe to real-time updates
-    const unsubscribe = dbService.subscribeToWorkouts((updatedWorkouts) => {
-      setWorkouts(updatedWorkouts);
-    });
-
-    return () => {
-      if (unsubscribe) unsubscribe();
-    };
-  }, [userId]);
-
-  const addWorkout = useCallback(
-    async (workout: Workout) => {
-      try {
-        setError(null);
-        await dbService.addWorkout(workout);
-        const updated = await dbService.getWorkouts();
-        setWorkouts(updated);
-      } catch (err) {
-        const message = err instanceof Error ? err.message : 'Failed to add workout';
-        setError(message);
-        throw err;
-      }
-    },
-    []
-  );
-
-  const updateWorkout = useCallback(
-    async (id: string, workout: Workout) => {
-      try {
-        setError(null);
-        await dbService.updateWorkout(id, workout);
-        const updated = await dbService.getWorkouts();
-        setWorkouts(updated);
-      } catch (err) {
-        const message = err instanceof Error ? err.message : 'Failed to update workout';
-        setError(message);
-        throw err;
-      }
-    },
-    []
-  );
-
-  const deleteWorkout = useCallback(
-  async (id: string) => {
-    try {
-      setError(null);
-
-      await dbService.deleteWorkout(id);
-
-      const updated = await dbService.getWorkouts();
-      setWorkouts(updated);
-    } catch (err) {
-      const message =
-        err instanceof Error ? err.message : 'Failed to delete workout';
-
-      setError(message);
-      throw err;
-    }
-  },
-  []
-);
-
-  const clearAllWorkouts = useCallback(async () => {
-    try {
-      setError(null);
-      await dbService.clearAllWorkouts();
-      setWorkouts([]);
-    } catch (err) {
-      const message = err instanceof Error ? err.message : 'Failed to clear workouts';
-      setError(message);
-      throw err;
-    }
-  }, []);
-
-  return {
-    workouts,
-    loading,
-    error,
-    addWorkout,
-    updateWorkout,
-    deleteWorkout,
-    clearAllWorkouts,
-  };
+  async function addWorkout(workout: Workout) {
+    await dbService.addWorkout(workout);
+    setWorkouts(previous => [workout, ...previous.filter(item => item.id !== workout.id)]);
+  }
+  async function updateWorkout(id: string, workout: Workout) {
+    await dbService.updateWorkout(id, workout);
+    setWorkouts(previous => previous.map(item => item.id === id ? workout : item));
+  }
+  async function deleteWorkout(id: string) {
+    await dbService.deleteWorkout(id);
+    setWorkouts(previous => previous.filter(item => item.id !== id));
+  }
+  async function clearAllWorkouts() {
+    await dbService.clearAllWorkouts();
+    setWorkouts([]);
+  }
+  return { workouts, loading: owner !== userId && !error, error, retry,
+    addWorkout, updateWorkout, deleteWorkout, clearAllWorkouts };
 }

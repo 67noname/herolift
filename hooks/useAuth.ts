@@ -2,10 +2,13 @@
 
 import { useEffect, useState, useCallback } from 'react';
 import { authService } from '@/lib/auth';
+import { networkMessage } from '@/lib/network';
+import { useLanguage } from '@/components/language-provider';
 import { getSupabase } from '@/lib/supabase';
 import type { User } from '@supabase/supabase-js';
 
 export function useAuth() {
+  const { language } = useLanguage();
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -22,15 +25,6 @@ export function useAuth() {
     }
 
     setIsConfigured(true);
-
-    // Check current user on mount
-    authService.getCurrentUser().then((currentUser) => {
-      setUser(currentUser);
-      setLoading(false);
-    }).catch((err) => {
-      console.warn('[v0] Failed to get current user:', err);
-      setLoading(false);
-    });
 
     // Subscribe to auth changes
     try {
@@ -57,12 +51,12 @@ export function useAuth() {
         await authService.sendMagicLink(email);
         return { success: true };
       } catch (err) {
-        const message = err instanceof Error ? err.message : 'Failed to send magic link';
+        const message = networkMessage(err, language);
         setError(message);
         return { success: false, error: message };
       }
     },
-    []
+    [language]
   );
 
   
@@ -80,14 +74,12 @@ const logout = useCallback(async () => {
     return { success: true };
   } catch (err) {
     const message =
-      err instanceof Error
-        ? err.message
-        : 'Не удалось выйти из аккаунта';
+      networkMessage(err, language);
 
     setError(message);
     return { success: false, error: message };
   }
-}, []);
+}, [language]);
   return {
     user,
     loading,
