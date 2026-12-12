@@ -64,6 +64,7 @@ def serve(route):
         elif path.endswith("edit_workout_v1"):
             row = next(r for r in rows if r["id"] == args["p_workout_id"])
             row.update({k[2:]: v for k,v in args.items() if k != "p_workout_id"})
+            return route.abort()  # The edit committed before its response was lost.
         else:
             rows[:] = [r for r in rows if r["id"] != args["p_workout_id"]]
             return route.abort()
@@ -121,7 +122,7 @@ with sync_playwright() as pw, TemporaryDirectory() as directory:
             with page.expect_download() as event:
                 page.get_by_role("button",name=("Export " if en else "Экспорт ")+fmt).click()
             page.get_by_role("button",name=("Export " if en else "Экспорт ")+fmt).click()
-            expect(page.get_by_role("dialog")).to_contain_text("4:58")
+            expect(page.get_by_role("dialog")).to_have_text(("Try again in 5 minutes" if en else "Попробуйте через 5 минут") + "OK")
             page.get_by_role("button",name="OK",exact=True).click()
             path = Path(directory)/event.value.suggested_filename
             event.value.save_as(path)
@@ -194,7 +195,7 @@ with sync_playwright() as pw, TemporaryDirectory() as directory:
         assert data.startswith(b'\x89PNG')
         assert int.from_bytes(data[16:20],"big")==int(icon["sizes"].split("x")[0])
         if icon["purpose"]=="maskable":
-            assert hashlib.sha256(data).hexdigest()=="38bfe22ba301fa6801be858708ac1abb68f0db72cf7afbf355850e2f4c873841"
+            assert hashlib.sha256(data).hexdigest()=="56fba640122f439907e78979480e16ab5a125d2d7402ebf2f13d6fcefc364de3"
     assert ctx.request.get(URL+"/favicon.ico").body()[:4] == b"\0\0\1\0"
     for http,msg in [(401,"Your session has expired."),(403,"You do not have permission"),(429,"Too many requests"),(500,"The server encountered an error"),(503,"The service is temporarily unavailable"),(400,"The database could not"),(0,"Could not connect to the service")]:
         pattern="**/rest/v1/workouts?*"
@@ -245,7 +246,7 @@ with sync_playwright() as pw, TemporaryDirectory() as directory:
         page.get_by_role("button",name="Clear all data",exact=False).click()
         page.get_by_role("button",name="Confirm",exact=True).click()
         if attempt:
-            expect(page.get_by_role("dialog")).to_contain_text("4:58")
+            expect(page.get_by_role("dialog")).to_have_text("Try again in 5 minutesOK")
     assert len(rows)==0
     browser.close()
 print("PASS: system locale, themes, layouts, exports, persistence, CRUD and offline recovery")

@@ -99,6 +99,7 @@ const stats = calculateStats(periodWorkouts);
         borderColor: color('chart-2'),
         borderWidth: 1,
         borderRadius: 8,
+        maxBarThickness: 36,
       },
     ],
   };

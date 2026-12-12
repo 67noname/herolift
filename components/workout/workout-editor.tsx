@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Workout, WorkoutSet } from '@/lib/types';
 import { motion } from 'framer-motion';
 import { Plus, Trash2, X } from 'lucide-react';
-import { networkMessage } from '@/lib/network';
+import { networkMessage, timeoutMessage } from '@/lib/network';
 
 import { ru } from '@/lib/i18n';
 import { DateInput } from '@/components/ui/date-input';
@@ -147,7 +147,7 @@ const tagOptions = [
     } catch (err) {
       console.error('Ошибка сохранения тренировки:', err);
 
-      setError(networkMessage(err, language));
+      setError((err as {code?: string})?.code === 'timeout' ? timeoutMessage(language) : networkMessage(err, language));
     } finally {
       savingRef.current = false;
       setSaving(false);
@@ -179,7 +179,7 @@ const tagOptions = [
         <div className="sticky top-0 z-10 bg-card border-b border-border/20 flex items-center justify-between p-4">
           <h2
             id="workout-editor-title"
-            className="text-lg font-bold text-primary"
+            className={`text-lg font-bold text-primary ${initialWorkout ? '' : 'ps-2'}`}
           >
             {initialWorkout ? t.ui.editWorkout : t.editor.addWorkout}
           </h2>

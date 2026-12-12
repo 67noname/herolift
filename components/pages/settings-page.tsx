@@ -55,11 +55,7 @@ export function SettingsPage({
     if (error) throw new Error(networkMessage(error, language));
     if (!Number.isInteger(seconds) || seconds < 0) throw new Error(networkMessage({}, language));
     if (seconds === 0) return true;
-    const wait = Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
-    const name = format === 'excel' ? 'Excel' : 'PNG';
-    await showMessage(language === 'ru'
-      ? `Повторный экспорт ${name} будет доступен через ${wait} (мин:сек).`
-      : `You can export ${name} again in ${wait} (min:sec).`);
+    await showMessage(networkMessage({ code: 'clearWait' }, language));
     return false;
   }
 

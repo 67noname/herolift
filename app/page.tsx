@@ -1,7 +1,7 @@
 'use client';
 
 import { useLanguage } from '@/components/language-provider';
-import { networkMessage } from '@/lib/network';
+import { networkMessage, timeoutMessage } from '@/lib/network';
 import { useEffect, useState } from 'react';
 import { BottomNav } from '@/components/layout/bottom-nav';
 import { HomePage } from '@/components/pages/home-page';
@@ -44,8 +44,8 @@ export default function App() {
   const issue = !online ? { code: 'offline' } : error;
   const status = <section className="min-h-[75dvh] grid place-content-center text-center gap-4 p-6" aria-live="polite">
     {Boolean(issue) && <h1 className="text-3xl font-bold text-primary">HeroLift</h1>}
-    <p>{(issue as {code?: string})?.code === 'timeout'
-      ? language === 'ru' ? 'Сервис не отвечает. Проверьте подключение VPN и попробуйте снова' : 'The service is not responding. Check your VPN connection and try again.'
+    <p className={issue ? undefined : "mt-[min(42dvh,20rem)]"}>{(issue as {code?: string})?.code === 'timeout'
+      ? timeoutMessage(language)
       : issue ? networkMessage(issue, language) : loadingText}</p>
     {Boolean(issue) && <button className="bg-primary text-primary-foreground rounded-full py-3 px-5" onClick={() => {
       setOnline(navigator.onLine); if (error) retry();
@@ -60,7 +60,7 @@ export default function App() {
   if (authLoading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="text-center">
+        <div className="text-center translate-y-[min(25dvh,10rem)]">
           <div className="w-12 h-12 rounded-full border-2 border-primary border-t-transparent animate-spin mx-auto mb-4" />
           <p className="text-muted-foreground">{loadingText}</p>
         </div>

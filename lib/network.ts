@@ -1,5 +1,6 @@
 export const messages = {
   workoutLimit: ['В аккаунте уже 5000 тренировок.', 'Your account already has 5000 workouts.'],
+  clearWait: ['Попробуйте через 5 минут', 'Try again in 5 minutes'],
   offline: ['Проверьте подключение к интернету.', 'Check your internet connection.'],
   timeout: ['Сервис не ответил за 10 секунд. Повторите попытку.', 'The service did not respond within 10 seconds. Try again.'],
   network: ['Не удалось подключиться к сервису. Проверьте сеть.', 'Could not connect to the service. Check your network.'],
@@ -12,13 +13,11 @@ export const messages = {
   database: ['Не удалось выполнить операцию в базе данных.', 'The database could not complete this operation.'],
   unknown: ['Не удалось выполнить запрос. Попробуйте ещё раз.', 'The request failed. Try again.'],
 } as const;
+export function timeoutMessage(language: 'en' | 'ru') {
+  return language === 'ru' ? 'Сервис не отвечает. Проверьте подключение VPN и попробуйте снова' : 'The service is not responding. Check your VPN connection and try again.';
+}
 export function networkMessage(error: unknown, language: 'en' | 'ru') {
   const e = error as { code?: string; status?: number; message?: string } | null;
-  if (e?.code === 'clearWait') {
-    const seconds = Number((error as {seconds: number}).seconds);
-    const wait = Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
-    return language === 'ru' ? `Повторная очистка доступна через ${wait} (мин:сек).` : `You can clear all workouts again in ${wait} (min:sec).`;
-  }
   const status = e?.status;
   const code = e?.code ?? '';
   let kind: keyof typeof messages = 'unknown';

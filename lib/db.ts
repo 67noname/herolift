@@ -53,6 +53,17 @@ export const dbService = {
     });
 
     if (error) {
+      if (['timeout', 'network', 'offline', 'server', 'unavailable'].includes(error.code)) {
+        const { data: saved, error: readError } = await supabase.from('workouts')
+          .select('date,feeling,notes,tags,sets:workout_sets(weight,reps)').eq('id', id).maybeSingle();
+        // Embedded rows have no guaranteed order. Keep duplicates when comparing sets.
+        const setValues = (sets: Workout['sets']) => sets.map(s => [s.weight, s.reps])
+          .sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+        if (!readError && saved && saved.date === workout.date && saved.feeling === workout.feeling &&
+            (saved.notes ?? '') === (workout.notes ?? '') &&
+            JSON.stringify(saved.tags ?? []) === JSON.stringify(workout.tags ?? []) &&
+            JSON.stringify(setValues(saved.sets ?? [])) === JSON.stringify(setValues(workout.sets))) return;
+      }
       console.error('Ошибка изменения тренировки:', error);
       throw error;
     }
