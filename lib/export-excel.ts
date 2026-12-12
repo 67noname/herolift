@@ -119,7 +119,7 @@ export function createWorkoutExcel(workouts: Workout[], language: Language = 'ru
 
   const t = language === 'ru' ? ru : en;
   const rows = [
-    [t.editor.date, `${t.editor.sets} (${t.common.lbs} × ${t.editor.reps})`, t.editor.feeling, t.editor.tags, t.editor.notes],
+    [t.editor.date, `${t.editor.sets} (${t.common.kg} × ${t.editor.reps})`, t.editor.feeling, t.editor.tags, t.editor.notes],
     ...[...workouts]
       .sort((a, b) => a.date.localeCompare(b.date))
       .map((workout) => [

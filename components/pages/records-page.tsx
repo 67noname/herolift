@@ -47,7 +47,7 @@ export function RecordsPage({ workouts }: RecordsPageProps) {
   return (
     <div className="px-4 pt-6 pb-4">
       <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }}>
-        <h1 className="text-3xl font-bold text-primary mb-1">🏆 {t.records.title}</h1>
+        <h1 className="text-3xl font-bold text-primary mb-1"><span aria-hidden="true" className="me-1.5">🏆</span>{t.records.title}</h1>
         <p className="text-muted-foreground text-sm">{t.nav.records}</p>
       </motion.div>
 
@@ -73,7 +73,7 @@ export function RecordsPage({ workouts }: RecordsPageProps) {
                 <Medal size={24} className="text-primary drop-shadow-lg drop-shadow-primary/50" />
               </div>
               <p className="text-4xl font-bold neon-text">{weightText(pr1rm)}</p>
-              <p className="text-xs text-muted-foreground mt-2">{t.common.lbs}</p>
+              <p className="text-xs text-muted-foreground mt-2">{t.common.kg}</p>
             </motion.div>
 
             <motion.div
@@ -87,7 +87,7 @@ export function RecordsPage({ workouts }: RecordsPageProps) {
                 <TrendingUp size={24} className="text-primary" />
               </div>
               <p className="text-4xl font-bold neon-text">{weightText(prHighestTonnage)}</p>
-              <p className="text-xs text-muted-foreground mt-2">{t.common.lbs}</p>
+              <p className="text-xs text-muted-foreground mt-2">{t.common.kg}</p>
             </motion.div>
 
             <motion.div
@@ -126,7 +126,7 @@ export function RecordsPage({ workouts }: RecordsPageProps) {
                     <div className="flex items-center gap-3">
                       <span className="text-lg font-bold neon-text">#{idx + 1}</span>
                       <div>
-                        <p className="font-semibold text-foreground">{weightText(Number(weight))} {t.common.lbs}</p>
+                        <p className="font-semibold text-foreground">{weightText(Number(weight))} {t.common.kg}</p>
                         <p className="text-xs text-muted-foreground">
                           {reps} {t.common.reps}
                         </p>

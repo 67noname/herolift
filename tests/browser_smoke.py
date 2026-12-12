@@ -39,16 +39,21 @@ def serve(route):
     elif path == "/auth/v1/logout":
         result = {}
     elif path == "/rest/v1/workouts":
-        result = rows
+        from urllib.parse import urlparse, parse_qs
+        query = parse_qs(urlparse(req.url).query)
+        ids = query.get("id")
+        result = [r for r in rows if r["id"] == ids[0].removeprefix("eq.")] if ids else rows
     elif "/rpc/" in path:
         args = req.post_data_json
         if path.endswith("create_workout_v1"):
             rows.append({k.removeprefix("p_"): v for k,v in args.items()})
+            return route.abort()  # Commit succeeds, response is lost.
         elif path.endswith("edit_workout_v1"):
             row = next(r for r in rows if r["id"] == args["p_workout_id"])
             row.update({k[2:]: v for k,v in args.items() if k != "p_workout_id"})
         else:
             rows[:] = [r for r in rows if r["id"] != args["p_workout_id"]]
+            return route.abort()
     else:
         return route.abort()
     route.fulfill(status=200,json=result if result is not None else {},headers={"access-control-allow-origin":"*"})
@@ -103,16 +108,17 @@ with sync_playwright() as pw, TemporaryDirectory() as directory:
             event.value.save_as(path)
             if fmt == "Excel":
                 sheet = ZipFile(path).read("xl/worksheets/sheet1.xml").decode()
-                assert ("93.7" if en else "42,5") in sheet and "My заметка" in sheet
+                assert ("42.5" if en else "42,5") in sheet and "My заметка" in sheet
             else:
                 assert path.read_bytes().startswith(b"\x89PNG")
     page.get_by_role("button",name="English",exact=True).click()
     page.reload()
     tab(page,"Home")
-    expect(page.get_by_text("93.7",exact=True).first).to_be_visible()
+    expect(page.get_by_text("42.5",exact=True).first).to_be_visible()
     ctx2,p2 = open_session(browser,"ru")
     tab(p2,"Settings")
     expect(p2.get_by_role("button",name="English",exact=True)).to_have_attribute("aria-pressed","true")
+    assert p2.locator("html").get_attribute("data-theme") == "mono"
     ctx2.close()
     page.locator("button").filter(has=page.locator("svg.lucide-plus")).click()
     editor=page.get_by_role("dialog")
@@ -127,16 +133,16 @@ with sync_playwright() as pw, TemporaryDirectory() as directory:
     editor.locator('input[type=number]').nth(1).fill("8")
     editor.get_by_role("button",name="Save workout").click()
     expect(editor).to_have_count(0)
-    assert abs(rows[-1]["sets"][0]["weight"]-45.359237)<1e-8
+    assert abs(rows[-1]["sets"][0]["weight"]-100)<1e-8
     tab(page,"History")
-    page.get_by_text("100 lbs",exact=True).first.click()
+    page.get_by_text("100 kg",exact=True).first.click()
     page.get_by_role("button",name="Edit workout").click()
     editor.locator("textarea").fill("Synthetic note")
     editor.get_by_role("button",name="Save workout").click()
     expect(editor).to_have_count(0)
     assert rows[-1]["notes"]=="Synthetic note"
-    page.once("dialog",lambda d:d.accept())
     page.get_by_role("button",name="Delete workout").click()
+    page.get_by_role("dialog").get_by_role("button",name="OK").click()
     expect(page.get_by_text("Synthetic note")).to_have_count(0)
     assert len(rows)==1
     page.evaluate("navigator.serviceWorker.ready")
@@ -145,6 +151,9 @@ with sync_playwright() as pw, TemporaryDirectory() as directory:
     expect(page.get_by_text("Check your internet connection.")).to_be_visible()
     page.reload(wait_until="domcontentloaded")
     expect(page.get_by_text("Check your internet connection.")).to_be_visible()
+    for _ in range(3):
+        page.get_by_role("button",name="Try again").click()
+        assert page.evaluate("document.documentElement.scrollHeight <= innerHeight")
     cold = ctx.new_page()
     cold.goto(URL)
     expect(cold.get_by_text("Check your internet connection.")).to_be_visible()
@@ -166,7 +175,7 @@ with sync_playwright() as pw, TemporaryDirectory() as directory:
         assert data.startswith(b'\x89PNG')
         assert int.from_bytes(data[16:20],"big")==int(icon["sizes"].split("x")[0])
         if icon["purpose"]=="maskable":
-            assert hashlib.sha256(data).hexdigest()=="aa60c297a7153b899363997af7a0d7026b6c23253e45166ee77cda01fa109000"
+            assert hashlib.sha256(data).hexdigest()=="7562ea70429902f463062ef186ce50860fd2cef6d5dc0d4330a3b55f3136ab50"
     assert ctx.request.get(URL+"/favicon.ico").body()[:4] == b"\0\0\1\0"
     for http,msg in [(401,"Your session has expired."),(403,"You do not have permission"),(429,"Too many requests"),(500,"The server encountered an error"),(503,"The service is temporarily unavailable"),(400,"The database could not"),(0,"Could not connect to the service")]:
         pattern="**/rest/v1/workouts?*"
@@ -180,7 +189,7 @@ with sync_playwright() as pw, TemporaryDirectory() as directory:
         expect(page.get_by_text("No workouts yet")).to_have_count(0)
         ctx.unroute(pattern,fail)
         page.get_by_role("button",name="Try again").click()
-        expect(page.get_by_text("93.7",exact=True).first).to_be_visible()
+        expect(page.get_by_text("42.5",exact=True).first).to_be_visible()
     ctx.route("**/rest/v1/workouts?*", lambda route: None)
     started=time.monotonic()
     page.reload()

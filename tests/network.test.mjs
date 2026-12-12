@@ -1,15 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { serviceFetch, networkMessage } from '../lib/network.ts';
-import { displayWeight, storedWeight, formatWeight } from '../lib/format.ts';
+import { formatWeight } from '../lib/format.ts';
 
 test('kg remains canonical after displaying both locales repeatedly', () => {
   const original = 42.5;
   for (let n=0; n<100; n++) {
-    assert.equal(formatWeight(original, 'en'), '93.7');
+    assert.equal(formatWeight(original, 'en'), '42.5');
     assert.equal(formatWeight(original, 'ru'), '42,5');
   }
-  assert.ok(Math.abs(storedWeight(displayWeight(original,'en'),'en')-original)<1e-12);
 });
 test('classifies errors and only reports timeout after the deadline', async t => {
   t.mock.method(globalThis, 'fetch');
@@ -31,4 +30,8 @@ test('classifies errors and only reports timeout after the deadline', async t =>
   assert.equal(done,false);
   t.mock.timers.tick(1);
   assert.equal((await pending).code,'timeout');
+});
+test('passes successful RPC responses with no content through', async t => {
+  t.mock.method(globalThis, 'fetch', async () => new Response(null, {status:204}));
+  assert.equal((await serviceFetch('https://example.invalid')).status,204);
 });

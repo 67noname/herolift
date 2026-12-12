@@ -5,7 +5,7 @@ import { Workout, WorkoutSet } from '@/lib/types';
 import { motion } from 'framer-motion';
 import { Plus, Trash2, X } from 'lucide-react';
 import { networkMessage } from '@/lib/network';
-import { storedWeight, displayWeight } from '@/lib/format';
+
 import { ru } from '@/lib/i18n';
 import { DateInput } from '@/components/ui/date-input';
 import { useLanguage } from '@/components/language-provider';
@@ -202,7 +202,7 @@ const tagOptions = [
           )}
 
           <label className="block text-xs text-muted-foreground">
-            📅 {t.editor.date}
+            <span aria-hidden="true" className="me-1.5">📅</span>{t.editor.date}
             <DateInput
               value={date}
               onChange={(event) => setDate(event.target.value)}
@@ -212,7 +212,7 @@ const tagOptions = [
 
           <div>
             <p className="text-xs text-muted-foreground mb-2">
-              💪 {t.editor.sets}
+              <span aria-hidden="true" className="me-1.5">💪</span>{t.editor.sets}
             </p>
 
             <div className="space-y-2">
@@ -226,17 +226,17 @@ const tagOptions = [
                   </span>
 
                   <label className="flex-1 min-w-0 text-xs text-muted-foreground">
-                    {t.editor.weight} ({t.common.lbs})
+                    {t.editor.weight} ({t.common.kg})
                     <input
                       type="number"
                       min="0"
                       step="any"
-                      value={Number(displayWeight(set.weight, language).toFixed(6)) || ''}
+                      value={set.weight || ''}
                       onChange={(event) =>
                         updateSet(
                           index,
                           'weight',
-                          storedWeight(Number(event.target.value), language)
+                          Number(event.target.value)
                         )
                       }
                       className={`${inputClass} mt-1`}
@@ -294,7 +294,7 @@ const tagOptions = [
 
           <div>
             <p className="text-xs text-muted-foreground mb-2">
-              😊 {t.editor.feeling}
+              <span aria-hidden="true" className="me-1.5">😊</span>{t.editor.feeling}
             </p>
 
             {!feelingOptions.some((option) => option.key === feeling) && (
@@ -325,7 +325,7 @@ const tagOptions = [
 
           <div>
             <p className="text-xs text-muted-foreground mb-2">
-              🏷️ {t.editor.tags}
+              <span aria-hidden="true" className="me-1.5">🏷️</span>{t.editor.tags}
             </p>
 
             <div className="flex flex-wrap gap-2">
@@ -348,7 +348,7 @@ const tagOptions = [
           </div>
 
           <label className="block text-xs text-muted-foreground">
-            📝 {t.editor.notes}
+            <span aria-hidden="true" className="me-1.5">📝</span>{t.editor.notes}
             <textarea
               value={notes}
               onChange={(event) => setNotes(event.target.value)}

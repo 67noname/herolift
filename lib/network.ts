@@ -1,7 +1,7 @@
 export const messages = {
   offline: ['Проверьте подключение к интернету.', 'Check your internet connection.'],
   timeout: ['Сервис не ответил за 10 секунд. Повторите попытку.', 'The service did not respond within 10 seconds. Try again.'],
-  network: ['Не удалось подключиться к сервису. Проверьте сеть. Если используете VPN, попробуйте переподключиться.', 'Could not connect to the service. Check your network. If you use a VPN, try reconnecting it.'],
+  network: ['Не удалось подключиться к сервису. Проверьте сеть.', 'Could not connect to the service. Check your network.'],
   unavailable: ['Сервис временно недоступен.', 'The service is temporarily unavailable.'],
   auth: ['Сеанс истёк. Войдите снова.', 'Your session has expired. Sign in again.'],
   invalidLogin: ['Не удалось подтвердить вход. Запросите новую ссылку.', 'Could not verify sign-in. Request a new link.'],
@@ -36,6 +36,7 @@ export async function serviceFetch(input: RequestInfo | URL, init?: RequestInit)
   try {
     const response = await fetch(input, { ...init, signal });
     // Keep the deadline active while reading the body.
+    if (response.status === 204 || response.status === 205 || response.status === 304) return response;
     const body = response.body ? await response.arrayBuffer() : null;
     if (!response.ok) {
       const original = new TextDecoder().decode(body ?? new ArrayBuffer(0));

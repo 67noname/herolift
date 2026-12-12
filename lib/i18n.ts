@@ -188,7 +188,7 @@ export const ru = {
     deleteConfirm: 'Подтвердить',
     cancel: 'Отмена',
     about: 'О приложении',
-    version: 'Версия 1.2',
+    version: 'Версия 1.3',
   },
 
   // Recommendations
@@ -204,7 +204,7 @@ export const ru = {
 
   // Common
   common: {
-    lbs: 'кг',
+    kg: 'кг',
     reps: 'раз',
     confirm: 'Подтвердить',
     cancel: 'Отмена',
@@ -400,7 +400,7 @@ export const en: typeof ru = {
     deleteConfirm: 'Confirm',
     cancel: 'Cancel',
     about: 'About',
-    version: 'Version 1.2',
+    version: 'Version 1.3',
   },
 
   // Recommendations
@@ -416,7 +416,7 @@ export const en: typeof ru = {
 
   // Common
   common: {
-    lbs: 'lbs',
+    kg: 'kg',
     reps: 'reps',
     confirm: 'Confirm',
     cancel: 'Cancel',

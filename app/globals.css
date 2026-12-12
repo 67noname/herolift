@@ -311,3 +311,10 @@ input[type='date']::-webkit-calendar-picker-indicator { margin-inline-end: .25re
   opacity: 0;
   cursor: pointer;
 }
+
+.hero-dialog { margin: auto; width: min(90vw, 26rem); padding: 1.5rem; border-radius: 1.25rem; background: var(--card); color: var(--foreground); border: 1px solid var(--border); }
+.hero-dialog::backdrop { background: rgb(0 0 0 / 65%); }
+.hero-dialog div { display: flex; justify-content: flex-end; gap: .75rem; margin-top: 1.5rem; }
+.hero-dialog button { border-radius: 2rem; padding: .5rem 1rem; background: var(--muted); }
+.hero-dialog button:last-child { background: var(--primary); color: var(--primary-foreground); }
+html.theme-changing *, html.theme-changing, html.theme-changing *::before, html.theme-changing *::after { transition-duration: 0s !important; }

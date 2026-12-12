@@ -1,6 +1,7 @@
 'use client';
+import { countLabel } from '@/lib/format';
 
-import { displayWeight } from '@/lib/format';
+
 import { useState } from 'react';
 import { Workout } from '@/lib/types';
 import { getWorkoutsByDateRange, calculateStats } from '@/lib/storage';
@@ -73,8 +74,8 @@ const stats = calculateStats(periodWorkouts);
     labels: chartData.labels,
     datasets: [
       {
-        label: t.editor.weight + ' (' + t.common.lbs + ')',
-        data: chartData.maxWeightData.map(value => displayWeight(value, language)),
+        label: t.editor.weight + ' (' + t.common.kg + ')',
+        data: chartData.maxWeightData,
         borderColor: color('chart-1'),
         backgroundColor: color('chart-1'),
         tension: 0.4,
@@ -92,8 +93,8 @@ const stats = calculateStats(periodWorkouts);
     labels: chartData.labels,
     datasets: [
       {
-        label: t.history.tonnage + ' (' + t.common.lbs + ')',
-        data: chartData.tonnageData.map(value => displayWeight(value, language)),
+        label: t.history.tonnage + ' (' + t.common.kg + ')',
+        data: chartData.tonnageData,
         backgroundColor: color('chart-1'),
         borderColor: color('chart-2'),
         borderWidth: 1,
@@ -143,7 +144,7 @@ const stats = calculateStats(periodWorkouts);
   return (
     <div className="px-4 pt-6 pb-4">
       <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }}>
-        <h1 className="text-3xl font-bold text-primary mb-1">📊 {t.analytics.title}</h1>
+        <h1 className="text-3xl font-bold text-primary mb-1"><span aria-hidden="true" className="me-1.5">📊</span>{t.analytics.title}</h1>
         <p className="text-muted-foreground text-sm">{t.nav.analytics}</p>
       </motion.div>
 
@@ -169,22 +170,22 @@ const stats = calculateStats(periodWorkouts);
         <motion.div
           initial={{ opacity: 0, scale: 0.9 }}
           animate={{ opacity: 1, scale: 1 }}
-          className="bg-card/40 border border-border/20 backdrop-blur-sm p-4 rounded-2xl hover:bg-card/60 hover:border-border/40 transition-all duration-300"
+          className="bg-card/40 border border-border/20 backdrop-blur-sm p-5 sm:p-6 rounded-2xl hover:bg-card/60 hover:border-border/40 transition-all duration-300"
         >
           <p className="text-xs text-muted-foreground mb-1">{t.analytics.avgWeight}</p>
           <p className="text-2xl font-bold text-primary">{weightText(stats.averageWeight)}</p>
-          <p className="text-xs text-muted-foreground">{t.common.lbs}</p>
+          <p className="text-xs text-muted-foreground">{t.common.kg}</p>
         </motion.div>
 
         <motion.div
           initial={{ opacity: 0, scale: 0.9 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ delay: 0.1 }}
-          className="bg-card/40 border border-border/20 backdrop-blur-sm p-4 rounded-2xl hover:bg-card/60 hover:border-border/40 transition-all duration-300"
+          className="bg-card/40 border border-border/20 backdrop-blur-sm p-5 sm:p-6 rounded-2xl hover:bg-card/60 hover:border-border/40 transition-all duration-300"
         >
           <p className="text-xs text-muted-foreground mb-1">{t.analytics.workoutCount}</p>
           <p className="text-2xl font-bold text-primary">{stats.totalWorkouts}</p>
-          <p className="text-xs text-muted-foreground">{t.ui.workouts}</p>
+          <p className="text-xs text-muted-foreground">{countLabel(stats.totalWorkouts, language, 'workouts')}</p>
         </motion.div>
       </div>
 
@@ -195,7 +196,7 @@ const stats = calculateStats(periodWorkouts);
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
-            className="bg-card/40 border border-border/20 backdrop-blur-sm p-4 rounded-2xl hover:bg-card/60 hover:border-border/40 transition-all duration-300 mb-6"
+            className="bg-card/40 border border-border/20 backdrop-blur-sm p-5 sm:p-6 rounded-2xl hover:bg-card/60 hover:border-border/40 transition-all duration-300 mb-6"
           >
             <h3 className="font-semibold text-primary mb-4">{t.analytics.maxWeight}</h3>
             <div style={{ maxHeight: '300px', position: 'relative' }}>
@@ -207,7 +208,7 @@ const stats = calculateStats(periodWorkouts);
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.3 }}
-            className="bg-card/40 border border-border/20 backdrop-blur-sm p-4 rounded-2xl hover:bg-card/60 hover:border-border/40 transition-all duration-300"
+            className="bg-card/40 border border-border/20 backdrop-blur-sm p-5 sm:p-6 rounded-2xl hover:bg-card/60 hover:border-border/40 transition-all duration-300"
           >
             <h3 className="font-semibold neon-text mb-4">{t.ui.tonnageByWorkout}</h3>
             <div style={{ maxHeight: '300px', position: 'relative' }}>

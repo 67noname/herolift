@@ -1,4 +1,5 @@
 'use client';
+import { showMessage } from '@/lib/dialog';
 
 import { Trash2, Image, LogOut, Loader, FileSpreadsheet } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -16,7 +17,6 @@ interface SettingsPageProps {
   onClearAllWorkouts: () => Promise<void>;
 }
 
-type AppTheme = 'graphite' | 'green' | 'mono';
 type SoundMode = 'on' | 'off';
 
 export function SettingsPage({
@@ -26,46 +26,22 @@ export function SettingsPage({
   error,
   onClearAllWorkouts,
 }: SettingsPageProps) {
-  const { t, language, setLanguage, syncFailed, weight } = useLanguage();
+  const { t, language, setLanguage, theme, changeTheme, syncFailed, weight } = useLanguage();
 
   const [isExporting, setIsExporting] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
-  const [theme, setTheme] = useState<AppTheme>('graphite');
+
   const [soundMode, setSoundMode] = useState<SoundMode>('on');
 
   const { logout } = useAuth();
 
   useEffect(() => {
-    const savedTheme =
-      (localStorage.getItem('theme') as AppTheme | null) || 'graphite';
-
-    setTheme(savedTheme);
-
-    if (savedTheme === 'green' || savedTheme === 'mono') {
-      document.documentElement.setAttribute('data-theme', savedTheme);
-    } else {
-      document.documentElement.removeAttribute('data-theme');
-    }
-
     const savedSoundMode =
       (localStorage.getItem('soundMode') as SoundMode | null) || 'on';
 
     setSoundMode(savedSoundMode);
   }, []);
-
-  const changeTheme = (newTheme: AppTheme) => {
-    setTheme(newTheme);
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content',
-      newTheme === 'green' ? '#07120a' : newTheme === 'mono' ? '#000000' : '#050505');
-    localStorage.setItem('theme', newTheme);
-
-    if (newTheme === 'green' || newTheme === 'mono') {
-      document.documentElement.setAttribute('data-theme', newTheme);
-    } else {
-      document.documentElement.removeAttribute('data-theme');
-    }
-  };
 
   const changeSoundMode = (newMode: SoundMode) => {
     setSoundMode(newMode);
@@ -76,12 +52,12 @@ export function SettingsPage({
     if (loading) return;
 
     if (error) {
-      alert(t.ui.couldNotLoadWorkoutsRetryLoading);
+      void showMessage(t.ui.couldNotLoadWorkoutsRetryLoading);
       return;
     }
 
     if (workouts.length === 0) {
-      alert(t.ui.noWorkoutsToExport);
+      void showMessage(t.ui.noWorkoutsToExport);
       return;
     }
 
@@ -89,7 +65,7 @@ export function SettingsPage({
       downloadWorkoutExcel(workouts, language);
     } catch (err) {
       console.error('Ошибка экспорта Excel:', err);
-      alert(
+      void showMessage(
         err instanceof Error
           ? err.message
           : t.ui.couldNotCreateSpreadsheet
@@ -101,7 +77,7 @@ export function SettingsPage({
     if (isExporting) return;
 
     if (loading || error) {
-      alert(
+      void showMessage(
         loading
           ? t.ui.workoutsAreLoadingTryAgainShortly
           : t.ui.couldNotLoadWorkoutsRetryLoading
@@ -225,15 +201,15 @@ export function SettingsPage({
       const stats = [
         {
           label: t.ui.personalBest,
-          value: `${weight(personalBest)} ${t.common.lbs}`,
+          value: `${weight(personalBest)} ${t.common.kg}`,
         },
         {
           label: t.ui.averageWeight,
-          value: `${weight(averageWeight)} ${t.common.lbs}`,
+          value: `${weight(averageWeight)} ${t.common.kg}`,
         },
         {
           label: t.ui.totalTonnage,
-          value: `${weight(totalTonnage)} ${t.common.lbs}`,
+          value: `${weight(totalTonnage)} ${t.common.kg}`,
         },
         {
           label: t.ui.workoutsText,
@@ -347,7 +323,7 @@ export function SettingsPage({
       window.setTimeout(() => URL.revokeObjectURL(url), 60000);
     } catch (err) {
       console.error('Ошибка экспорта PNG:', err);
-      alert(
+      void showMessage(
         err instanceof Error
           ? err.message
           : t.ui.couldNotSaveImage
@@ -363,7 +339,7 @@ export function SettingsPage({
       setShowDeleteConfirm(false);
     } catch (err) {
       console.error('Ошибка удаления данных:', err);
-      alert(networkMessage(err, language));
+      void showMessage(networkMessage(err, language));
     }
   };
 
@@ -378,7 +354,7 @@ export function SettingsPage({
       }
     } catch (err) {
       console.error('Ошибка выхода:', err);
-      alert(err instanceof Error ? err.message : networkMessage(err, language));
+      void showMessage(err instanceof Error ? err.message : networkMessage(err, language));
     } finally {
       setIsLoggingOut(false);
     }
@@ -388,7 +364,7 @@ export function SettingsPage({
     <div className="px-4 pt-6 pb-4">
       <div>
         <h1 className="text-3xl font-bold text-primary mb-1">
-          ⚙️ {t.settings.title}
+          <span aria-hidden="true" className="me-1.5">⚙️</span>{t.settings.title}
         </h1>
 
         <p className="text-muted-foreground text-sm">
@@ -409,7 +385,7 @@ export function SettingsPage({
             </h3>
 
             <p className="text-sm text-muted-foreground">
-              📊 {t.ui.shareResults}
+              <span aria-hidden="true" className="me-1.5">📊</span>{t.ui.shareResults}
             </p>
           </div>
 
@@ -452,14 +428,14 @@ export function SettingsPage({
               </button>
             ))}
           </div>
-          {syncFailed && <p role="alert">{language === 'ru' ? 'Язык сохранён на устройстве. Повторите выбор для синхронизации.' : 'Language saved on this device. Select it again to retry sync.'}</p>}
+          {syncFailed && <p role="alert">{language === 'ru' ? 'Настройка сохранена на устройстве. Повторите выбор для синхронизации.' : 'Preference saved on this device. Select it again to retry sync.'}</p>}
         </section>
 
         <div className="bg-card/40 border border-border/20 backdrop-blur-sm p-6 rounded-2xl">
           <div className="flex items-center justify-between mb-4">
             <div>
               <h3 className="font-semibold text-foreground">
-                🎨 {t.ui.appTheme}
+                <span aria-hidden="true" className="me-1.5">🎨</span>{t.ui.appTheme}
               </h3>
 
               <p className="text-sm text-muted-foreground">
@@ -471,6 +447,7 @@ export function SettingsPage({
           <div className="flex bg-secondary rounded-full p-1">
             <button
               type="button"
+              aria-pressed={theme === 'graphite'}
               onClick={() => changeTheme('graphite')}
               className={`flex-1 py-2 rounded-full text-sm font-medium transition-all ${
                 theme === 'graphite'
@@ -483,6 +460,7 @@ export function SettingsPage({
 
             <button
               type="button"
+              aria-pressed={theme === 'green'}
               onClick={() => changeTheme('green')}
               className={`flex-1 py-2 rounded-full text-sm font-medium transition-all ${
                 theme === 'green'
@@ -495,6 +473,7 @@ export function SettingsPage({
 
             <button
               type="button"
+              aria-pressed={theme === 'mono'}
               onClick={() => changeTheme('mono')}
               className={`flex-1 py-2 rounded-full text-sm font-medium transition-all ${
                 theme === 'mono'
@@ -511,7 +490,7 @@ export function SettingsPage({
           <div className="flex items-center justify-between mb-4">
             <div>
               <h3 className="font-semibold text-foreground">
-                🔊 {t.ui.sounds}
+                <span aria-hidden="true" className="me-1.5">🔊</span>{t.ui.sounds}
               </h3>
 
               <p className="text-sm text-muted-foreground">
@@ -587,7 +566,7 @@ export function SettingsPage({
             </h3>
 
             <p className="text-sm text-muted-foreground">
-              🗑️ {t.ui.permanentlyDeleteAllWorkouts}
+              <span aria-hidden="true" className="me-1.5">🗑️</span>{t.ui.permanentlyDeleteAllWorkouts}
             </p>
           </div>
 

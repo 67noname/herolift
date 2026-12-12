@@ -1,5 +1,5 @@
 // Only the public offline document is cached. Auth and workout traffic bypass the worker.
-const cacheName = 'herolift-offline-v2';
+const cacheName = 'herolift-offline-v3';
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(cacheName).then(cache => cache.add('/offline.html')).then(() => self.skipWaiting()));
 });

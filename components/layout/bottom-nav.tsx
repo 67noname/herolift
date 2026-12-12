@@ -24,7 +24,7 @@ const tabs = [
     <motion.nav
       initial={{ y: 100 }}
       animate={{ y: 0 }}
-      className="fixed bottom-0 left-0 right-0 bg-card/40 border-t border-border/20 backdrop-blur-sm w-full safe-area-inset-b"
+      className="fixed bottom-0 left-0 right-0 bg-background border-t border-border/20 backdrop-blur-sm w-full safe-area-inset-b"
     >
       <div className="flex items-center justify-around px-0 py-2 w-full">
         {tabs.map((tab) => {

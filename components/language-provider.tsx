@@ -10,9 +10,33 @@ function usePreferences() {
   const [language, selectLanguage] = useState<Language>('ru');
   const [ready, setReady] = useState(false);
   const [syncFailed, setSyncFailed] = useState(false);
+  const [theme, selectTheme] = useState('graphite');
+  function applyTheme(value: unknown) {
+    if (value !== 'green' && value !== 'mono' && value !== 'graphite') return;
+    const root = document.documentElement;
+    if (root.dataset.theme !== value) {
+      root.classList.add('theme-changing');
+      root.dataset.theme = value;
+      void root.offsetWidth;
+      requestAnimationFrame(() => root.classList.remove('theme-changing'));
+    }
+    selectTheme(value);
+    localStorage.setItem('theme', value);
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content',
+      value === 'green' ? '#07120a' : value === 'mono' ? '#000000' : '#050505');
+  }
+  async function changeTheme(value: string) {
+    revision.current++;
+    applyTheme(value);
+    try {
+      const result = await getSupabase()?.auth.updateUser({ data: { theme: value } });
+      setSyncFailed(Boolean(result?.error));
+    } catch { setSyncFailed(true); }
+  }
   const revision = useRef(0);
   useEffect(() => {
     const saved: Language = document.documentElement.lang === 'ru' ? 'ru' : 'en';
+    applyTheme(document.documentElement.dataset.theme || 'graphite');
     selectLanguage(saved);
     setReady(true);
     const client = getSupabase();
@@ -21,6 +45,7 @@ function usePreferences() {
     const sync = async () => {
       const version = revision.current;
       const { data } = await client.auth.getUser();
+      if (active && version === revision.current) applyTheme(data.user?.user_metadata?.theme);
       const remote = data.user?.user_metadata?.language;
       if (active && version === revision.current && (remote === 'en' || remote === 'ru')) {
         selectLanguage(remote);
@@ -28,7 +53,8 @@ function usePreferences() {
         localStorage.setItem('language', remote);
       }
     };
-    const { data } = client.auth.onAuthStateChange((_event: string, session: {user?: {user_metadata?: {language?: string}}} | null) => {
+    const { data } = client.auth.onAuthStateChange((_event: string, session: {user?: {user_metadata?: {theme?: string; language?: string}}} | null) => {
+      if (active) applyTheme(session?.user?.user_metadata?.theme);
       const remote = session?.user?.user_metadata?.language;
       if (active && (remote === 'ru' || remote === 'en')) {
         selectLanguage(remote);
@@ -82,7 +108,7 @@ function usePreferences() {
   }
   const weight = (kg: number) => formatWeight(kg, language);
   const dateText = (value: string) => formatDate(value, language);
-  return { ready, syncFailed, language, setLanguage, t, label, weight, dateText };
+  return { theme, changeTheme, ready, syncFailed, language, setLanguage, t, label, weight, dateText };
 }
 const LanguageContext = createContext<ReturnType<typeof usePreferences> | null>(null);
 export function LanguageProvider({ children }: { children: ReactNode }) {

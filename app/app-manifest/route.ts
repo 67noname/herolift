@@ -12,5 +12,5 @@ export function GET(request: Request) {
     description: ru ? 'Дневник тренировок по жиму лёжа' : manifest.description,
     theme_color: background, background_color: background,
     shortcuts: [{ ...shortcut, ...(ru && {name: 'Добавить тренировку', short_name: 'Добавить', description: 'Записать новую тренировку'}) }],
-  }, { headers: { 'Content-Type': 'application/manifest+json' } });
+  }, { headers: { 'Cache-Control': 'no-cache', 'Content-Type': 'application/manifest+json' } });
 }

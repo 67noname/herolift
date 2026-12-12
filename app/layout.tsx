@@ -31,7 +31,7 @@ export const metadata: Metadata = {
     ],
     apple: '/apple-touch-icon.png',
   },
-  manifest: '/manifest.json?v=2',
+  manifest: '/app-manifest?theme=graphite&lang=ru',
 }
 
 export const viewport: Viewport = {

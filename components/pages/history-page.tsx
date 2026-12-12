@@ -1,4 +1,6 @@
 'use client';
+import { showMessage } from '@/lib/dialog';
+import { countLabel } from '@/lib/format';
 
 import { useState } from 'react';
 import type { Workout } from '@/lib/types';
@@ -88,8 +90,8 @@ export function HistoryPage({
   const handleDelete = async (id: string) => {
     if (deletingId) return;
 
-    const confirmed = window.confirm(
-      t.ui.permanentlyDeleteThisWorkoutAndAll
+    const confirmed = await showMessage(
+      t.ui.permanentlyDeleteThisWorkoutAndAll, true
     );
 
     if (!confirmed) return;
@@ -101,7 +103,7 @@ export function HistoryPage({
       setExpandedId(null);
     } catch (error) {
       console.error('Ошибка удаления тренировки:', error);
-      alert(networkMessage(error, language));
+      void showMessage(networkMessage(error, language));
     } finally {
       setDeletingId(null);
     }
@@ -121,7 +123,7 @@ export function HistoryPage({
           animate={{ opacity: 1, y: 0 }}
         >
           <h1 className="text-3xl font-bold text-primary mb-1">
-            📜 {t.history.title}
+            <span aria-hidden="true" className="me-1.5">📜</span>{t.history.title}
           </h1>
 
           <p className="text-muted-foreground text-sm">
@@ -308,7 +310,7 @@ export function HistoryPage({
                         isExpanded ? null : workout.id
                       )
                     }
-                    className="w-full text-left bg-card/40 border border-border/20 backdrop-blur-sm p-4 rounded-2xl hover:bg-card/60 transition-colors"
+                    className="w-full text-left bg-card/40 border border-border/20 backdrop-blur-sm p-5 sm:p-6 rounded-2xl hover:bg-card/60 transition-colors"
                   >
                     <div className="flex items-center justify-between gap-3">
                       <div>
@@ -323,11 +325,11 @@ export function HistoryPage({
 
                       <div className="text-right">
                         <p className="font-bold text-primary">
-                          {weightText(maxWeight)} {t.common.lbs}
+                          {weightText(maxWeight)} {t.common.kg}
                         </p>
 
                         <p className="text-xs text-muted-foreground">
-                          {workout.sets.length} {t.editor.sets}
+                          {workout.sets.length} {countLabel(workout.sets.length, language, 'sets')}
                         </p>
                       </div>
                     </div>
@@ -370,7 +372,7 @@ export function HistoryPage({
                   </button>
 
                   {isExpanded && (
-                    <div className="bg-card/40 border border-border/20 backdrop-blur-sm p-4 rounded-2xl mt-2 space-y-3">
+                    <div className="bg-card/40 border border-border/20 backdrop-blur-sm p-5 sm:p-6 rounded-2xl mt-2 space-y-3">
                       <div>
                         <h4 className="font-semibold text-primary mb-2">
                           {t.ui.allSets}
@@ -387,13 +389,13 @@ export function HistoryPage({
                               </span>
 
                               <span className="font-medium text-sm">
-                                {weightText(set.weight)} {t.common.lbs} ×{' '}
+                                {weightText(set.weight)} {t.common.kg} ×{' '}
                                 {set.reps}
                               </span>
 
                               <span className="text-xs text-primary">
                                 {weightText(set.weight * set.reps)}{' '}
-                                {t.common.lbs}
+                                {t.common.kg}
                               </span>
                             </div>
                           ))}
@@ -407,7 +409,7 @@ export function HistoryPage({
                           </p>
 
                           <p className="font-bold text-primary">
-                            {weightText(totalTonnage)} {t.common.lbs}
+                            {weightText(totalTonnage)} {t.common.kg}
                           </p>
                         </div>
 
@@ -417,7 +419,7 @@ export function HistoryPage({
                           </p>
 
                           <p className="font-bold text-primary">
-                            {weightText(maxWeight)} {t.common.lbs}
+                            {weightText(maxWeight)} {t.common.kg}
                           </p>
                         </div>
                       </div>

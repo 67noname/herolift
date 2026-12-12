@@ -1,4 +1,5 @@
 'use client';
+import { countLabel } from '@/lib/format';
 
 import { useState } from 'react';
 import { Workout } from '@/lib/types';
@@ -79,22 +80,22 @@ const handleWorkoutSave = async (workout: Workout) => {
   <motion.div
     initial={{ opacity: 0, y: 16, scale: 0.96 }}
     animate={{ opacity: 1, y: 0, scale: 1 }}
-    className="bg-primary/10 border border-primary/30 backdrop-blur-sm p-4 rounded-2xl mt-6"
+    className="bg-primary/10 border border-primary/30 backdrop-blur-sm p-5 sm:p-6 rounded-2xl mt-6"
   >
     <div className="flex items-start justify-between gap-3">
       <div>
         <h3 className="font-bold text-primary mb-1">
-          🏆 {t.ui.newRecord}
+          <span aria-hidden="true" className="me-1.5">🏆</span>{t.ui.newRecord}
         </h3>
 
         <p className="text-sm text-foreground">
-          {t.ui.newMaximum} {weightText(newRecord.weight)} {t.common.lbs}
+          {t.ui.newMaximum} {weightText(newRecord.weight)} {t.common.kg}
         </p>
 
         {newRecord.previousWeight > 0 && (
           <p className="text-xs text-muted-foreground mt-1">
-            {t.ui.previous} {weightText(newRecord.previousWeight)} {t.common.lbs} · {t.ui.gain} +
-            {weightText(newRecord.weight - newRecord.previousWeight)} {t.common.lbs}
+            {t.ui.previous} {weightText(newRecord.previousWeight)} {t.common.kg} · {t.ui.gain} +
+            {weightText(newRecord.weight - newRecord.previousWeight)} {t.common.kg}
           </p>
         )}
       </div>
@@ -115,10 +116,10 @@ const handleWorkoutSave = async (workout: Workout) => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 }}
-            className="bg-card/40 border border-border/20 backdrop-blur-sm p-4 rounded-2xl mt-6 mb-6"
+            className="bg-card/40 border border-border/20 backdrop-blur-sm p-5 sm:p-6 rounded-2xl mt-6 mb-6"
           >
             <h3 className="font-semibold text-primary mb-3 text-sm">
-              📅 {t.home.lastWorkout}
+              <span aria-hidden="true" className="me-1.5">📅</span>{t.home.lastWorkout}
             </h3>
             <div className="space-y-3 text-sm">
               <div className="flex justify-between items-center">
@@ -129,7 +130,7 @@ const handleWorkoutSave = async (workout: Workout) => {
                 <div className="flex justify-between items-center">
                   <span className="text-muted-foreground">{t.home.bestSet}:</span>
                   <span className="text-primary font-bold">
-                    {weightText(bestSet.weight)} {t.common.lbs} × {bestSet.reps}
+                    {weightText(bestSet.weight)} {t.common.kg} × {bestSet.reps}
                   </span>
                 </div>
               )}
@@ -154,15 +155,15 @@ const handleWorkoutSave = async (workout: Workout) => {
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ delay: 0.2 }}
-            className="bg-card/40 border border-border/20 backdrop-blur-sm p-4 rounded-2xl"
+            className="bg-card/40 border border-border/20 backdrop-blur-sm p-5 sm:p-6 rounded-2xl"
           >
             <div className="flex items-center justify-between mb-2">
               <span className="text-xs text-muted-foreground leading-tight">
-                🏆 {t.home.bestDay}
+                <span aria-hidden="true" className="me-1.5">🏆</span>{t.home.bestDay}
               </span>
             </div>
             <p className="text-2xl font-bold text-primary">{weightText(maxWeight)}</p>
-            <p className="text-xs text-muted-foreground mt-1">{t.common.lbs}</p>
+            <p className="text-xs text-muted-foreground mt-1">{t.common.kg}</p>
           </motion.div>
 
           {/* Average Weight */}
@@ -170,15 +171,15 @@ const handleWorkoutSave = async (workout: Workout) => {
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ delay: 0.3 }}
-            className="bg-card/40 border border-border/20 backdrop-blur-sm p-4 rounded-2xl"
+            className="bg-card/40 border border-border/20 backdrop-blur-sm p-5 sm:p-6 rounded-2xl"
           >
             <div className="flex items-center justify-between mb-2">
               <span className="text-xs text-muted-foreground leading-tight">
-                📊 {t.home.avgWeight}
+                <span aria-hidden="true" className="me-1.5">📊</span>{t.home.avgWeight}
               </span>
             </div>
             <p className="text-2xl font-bold text-primary">{weightText(stats.averageWeight)}</p>
-            <p className="text-xs text-muted-foreground mt-1">{t.common.lbs}</p>
+            <p className="text-xs text-muted-foreground mt-1">{t.common.kg}</p>
           </motion.div>
 
           {/* Total Tonnage */}
@@ -186,15 +187,15 @@ const handleWorkoutSave = async (workout: Workout) => {
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ delay: 0.4 }}
-            className="bg-card/40 border border-border/20 backdrop-blur-sm p-4 rounded-2xl"
+            className="bg-card/40 border border-border/20 backdrop-blur-sm p-5 sm:p-6 rounded-2xl"
           >
             <div className="flex items-center justify-between mb-2">
               <span className="text-xs text-muted-foreground leading-tight">
-                💪 {t.home.totalTonnage}
+                <span aria-hidden="true" className="me-1.5">💪</span>{t.home.totalTonnage}
               </span>
             </div>
             <p className="text-2xl font-bold text-primary">{weightText(stats.totalTonnage)}</p>
-            <p className="text-xs text-muted-foreground mt-1">{t.common.lbs}</p>
+            <p className="text-xs text-muted-foreground mt-1">{t.common.kg}</p>
           </motion.div>
 
           {/* Total Workouts */}
@@ -202,15 +203,15 @@ const handleWorkoutSave = async (workout: Workout) => {
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ delay: 0.5 }}
-            className="bg-card/40 border border-border/20 backdrop-blur-sm p-4 rounded-2xl"
+            className="bg-card/40 border border-border/20 backdrop-blur-sm p-5 sm:p-6 rounded-2xl"
           >
             <div className="flex items-center justify-between mb-2">
               <span className="text-xs text-muted-foreground leading-tight">
-                🔥 {t.records.totalWorkouts}
+                <span aria-hidden="true" className="me-1.5">🔥</span>{t.records.totalWorkouts}
               </span>
             </div>
             <p className="text-2xl font-bold text-primary">{stats.totalWorkouts}</p>
-            <p className="text-xs text-muted-foreground mt-1">{t.ui.workouts}</p>
+            <p className="text-xs text-muted-foreground mt-1">{countLabel(stats.totalWorkouts, language, 'workouts')}</p>
           </motion.div>
         </div>
 
