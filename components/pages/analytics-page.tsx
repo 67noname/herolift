@@ -106,7 +106,7 @@ const stats = calculateStats(periodWorkouts);
   const chartOptions = {
     locale: language,
     responsive: true,
-    maintainAspectRatio: true,
+    maintainAspectRatio: false,
     plugins: {
       legend: {
         labels: {
@@ -130,6 +130,13 @@ const stats = calculateStats(periodWorkouts);
           color: color('border'),
         },
         ticks: {
+          autoSkip: true,
+          autoSkipPadding: 8,
+          maxRotation: 0,
+          callback: (value: string | number) => {
+            const day = periodWorkouts[Number(value)]?.date;
+            return day ? new Date(day + 'T12:00:00').toLocaleDateString(language, { month: '2-digit', day: '2-digit' }) : '';
+          },
           color: color('muted-foreground'),
         },
       },
@@ -199,7 +206,7 @@ const stats = calculateStats(periodWorkouts);
             className="bg-card/40 border border-border/20 backdrop-blur-sm p-5 sm:p-6 rounded-2xl hover:bg-card/60 hover:border-border/40 transition-all duration-300 mb-6"
           >
             <h3 className="font-semibold text-primary mb-4">{t.analytics.maxWeight}</h3>
-            <div style={{ maxHeight: '300px', position: 'relative' }}>
+            <div className="relative w-full min-w-0 h-52 sm:h-64 lg:h-[300px]">
               <Line data={lineChartConfig} options={chartOptions} />
             </div>
           </motion.div>
@@ -211,7 +218,7 @@ const stats = calculateStats(periodWorkouts);
             className="bg-card/40 border border-border/20 backdrop-blur-sm p-5 sm:p-6 rounded-2xl hover:bg-card/60 hover:border-border/40 transition-all duration-300"
           >
             <h3 className="font-semibold neon-text mb-4">{t.ui.tonnageByWorkout}</h3>
-            <div style={{ maxHeight: '300px', position: 'relative' }}>
+            <div className="relative w-full min-w-0 h-52 sm:h-64 lg:h-[300px]">
               <Bar data={barChartConfig} options={chartOptions} />
             </div>
           </motion.div>

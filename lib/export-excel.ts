@@ -177,11 +177,12 @@ export function createWorkoutExcel(workouts: Workout[], language: Language = 'ru
   });
 }
 
-export function downloadWorkoutExcel(workouts: Workout[], language: Language = 'ru') {
+export async function downloadWorkoutExcel(workouts: Workout[], language: Language, authorize: () => Promise<boolean>) {
   const blob = new Blob([createWorkoutExcel(workouts, language)], {
     type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
   });
 
+  if (!await authorize()) return;
   const today = new Date();
   const month = String(today.getMonth() + 1).padStart(2, '0');
   const day = String(today.getDate()).padStart(2, '0');

@@ -105,16 +105,23 @@ const tagOptions = [
       return;
     }
 
+    if (Array.from(notes).length > 100) {
+      setError(language === 'ru' ? 'Заметка может содержать до 100 символов.' : 'Notes can contain up to 100 characters.');
+      return;
+    }
+    if (sets.length < 1 || sets.length > 30) {
+      setError(language === 'ru' ? 'В тренировке должно быть от 1 до 30 подходов.' : 'A workout must contain 1 to 30 sets.');
+      return;
+    }
     if (
-      sets.length === 0 ||
       sets.some(
         (set) =>
           !Number.isFinite(set.weight) ||
           set.weight <= 0 ||
-          set.weight >= 1000000 ||
+          set.weight > 1000 ||
           !Number.isInteger(set.reps) ||
           set.reps < 1 ||
-          set.reps > 1000000
+          set.reps > 100
       )
     ) {
       setError(
@@ -229,7 +236,7 @@ const tagOptions = [
                     {t.editor.weight} ({t.common.kg})
                     <input
                       type="number"
-                      min="0"
+                      min="0" max="1000"
                       step="any"
                       value={set.weight || ''}
                       onChange={(event) =>
@@ -248,7 +255,7 @@ const tagOptions = [
                     {t.editor.reps}
                     <input
                       type="number"
-                      min="1"
+                      min="1" max="100"
                       step="1"
                       value={set.reps || ''}
                       onChange={(event) =>
@@ -279,6 +286,7 @@ const tagOptions = [
 
             <button
               type="button"
+              disabled={sets.length >= 30}
               onClick={() =>
                 setSets((previous) => [
                   ...previous,
@@ -288,7 +296,7 @@ const tagOptions = [
               className="w-full mt-2 flex items-center justify-center gap-2 py-2 rounded-lg bg-secondary/50 text-primary text-sm"
             >
               <Plus size={16} />
-              {t.editor.addSet}
+              {sets.length >= 30 ? (language === 'ru' ? 'Максимум 30 подходов' : 'Maximum 30 sets') : t.editor.addSet}
             </button>
           </div>
 

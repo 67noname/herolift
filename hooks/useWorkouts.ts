@@ -22,6 +22,7 @@ export function useWorkouts(userId: string | null) {
   }, [userId, attempt]);
 
   async function addWorkout(workout: Workout) {
+    if (workouts.length >= 5000) throw { code: 'workoutLimit' };
     await dbService.addWorkout(workout);
     setWorkouts(previous => [workout, ...previous.filter(item => item.id !== workout.id)]);
   }

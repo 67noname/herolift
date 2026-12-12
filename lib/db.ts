@@ -13,11 +13,20 @@ async function verifyMutation(error: { code?: string }, id: string, present: boo
 
 export const dbService = {
   async getWorkouts(): Promise<Workout[]> {
-    const { data, error } = await getSupabase().from('workouts')
-      .select('id,date,feeling,notes,tags,sets:workout_sets(weight,reps)')
-      .order('date', { ascending: false });
-    if (error) throw error;
-    return (data ?? []).map((row: Workout) => ({ ...row, tags: row.tags ?? [], sets: row.sets ?? [] }));
+    const workouts: Workout[] = [];
+    let cursor: string | undefined;
+    while (true) {
+      let query = getSupabase().from('workouts')
+        .select('id,date,feeling,notes,tags,sets:workout_sets(weight,reps)')
+        .order('id').limit(250);
+      if (cursor) query = query.gt('id', cursor);
+      const { data, error } = await query;
+      if (error) throw error;
+      if (!data?.length) break;
+      for (const row of data) workouts.push({ ...row, tags: row.tags ?? [], sets: row.sets ?? [] });
+      cursor = data[data.length - 1].id;
+    }
+    return workouts.sort((a, b) => b.date.localeCompare(a.date));
   },
 
   async addWorkout(workout: Workout): Promise<void> {
@@ -65,25 +74,8 @@ export const dbService = {
 },
   
   async clearAllWorkouts(): Promise<void> {
-    try {
-      const supabase = getSupabase();
-      // Get current user
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-      if (!user) throw new Error('Not authenticated');
-
-      // Delete all workouts for user
-      const { error } = await supabase
-        .from('workouts')
-        .delete()
-        .eq('user_id', user.id);
-
-      if (error) throw error;
-    } catch (error) {
-      console.error('[v0] Clear all workouts error:', error);
-      throw error;
-    }
+    const { data: seconds, error } = await getSupabase().rpc('clear_workouts_v1');
+    if (error) throw error;
+    if (seconds !== 0) throw { code: 'clearWait', seconds };
   },
-
 };

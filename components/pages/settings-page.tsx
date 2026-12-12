@@ -7,6 +7,7 @@ import { networkMessage } from '@/lib/network';
 import { useLanguage } from '@/components/language-provider';
 import { useAuth } from '@/hooks/useAuth';
 import type { Workout } from '@/lib/types';
+import { getSupabase } from '@/lib/supabase';
 import { downloadWorkoutExcel } from '@/lib/export-excel';
 
 interface SettingsPageProps {
@@ -29,6 +30,7 @@ export function SettingsPage({
   const { t, language, setLanguage, theme, changeTheme, syncFailed, weight } = useLanguage();
 
   const [isExporting, setIsExporting] = useState(false);
+  const [clearing, setClearing] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
 
@@ -48,7 +50,20 @@ export function SettingsPage({
     localStorage.setItem('soundMode', newMode);
   };
 
-  const handleExportExcel = () => {
+  async function authorizeExport(format: 'excel' | 'png') {
+    const { data: seconds, error } = await getSupabase().rpc('request_workout_export', { p_format: format });
+    if (error) throw new Error(networkMessage(error, language));
+    if (!Number.isInteger(seconds) || seconds < 0) throw new Error(networkMessage({}, language));
+    if (seconds === 0) return true;
+    const wait = Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
+    const name = format === 'excel' ? 'Excel' : 'PNG';
+    await showMessage(language === 'ru'
+      ? `Повторный экспорт ${name} будет доступен через ${wait} (мин:сек).`
+      : `You can export ${name} again in ${wait} (min:sec).`);
+    return false;
+  }
+
+  const handleExportExcel = async () => {
     if (loading) return;
 
     if (error) {
@@ -62,7 +77,7 @@ export function SettingsPage({
     }
 
     try {
-      downloadWorkoutExcel(workouts, language);
+      await downloadWorkoutExcel(workouts, language, () => authorizeExport('excel'));
     } catch (err) {
       console.error('Ошибка экспорта Excel:', err);
       void showMessage(
@@ -308,6 +323,7 @@ export function SettingsPage({
         }, 'image/png');
       });
 
+      if (!await authorizeExport('png')) return;
       const month = String(today.getMonth() + 1).padStart(2, '0');
       const day = String(today.getDate()).padStart(2, '0');
       const url = URL.createObjectURL(blob);
@@ -334,12 +350,16 @@ export function SettingsPage({
   };
 
   const handleClearAll = async () => {
+    if (clearing) return;
+    setClearing(true);
     try {
       await onClearAllWorkouts();
       setShowDeleteConfirm(false);
     } catch (err) {
       console.error('Ошибка удаления данных:', err);
       void showMessage(networkMessage(err, language));
+    } finally {
+      setClearing(false);
     }
   };
 
@@ -589,6 +609,7 @@ export function SettingsPage({
             <div className="flex gap-3">
               <button
                 type="button"
+                disabled={clearing}
                 onClick={handleClearAll}
                 className="flex-1 py-3 bg-destructive text-destructive-foreground font-bold rounded-lg hover:bg-destructive/90 transition-colors text-sm"
               >

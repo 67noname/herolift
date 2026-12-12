@@ -1,4 +1,5 @@
 export const messages = {
+  workoutLimit: ['В аккаунте уже 5000 тренировок.', 'Your account already has 5000 workouts.'],
   offline: ['Проверьте подключение к интернету.', 'Check your internet connection.'],
   timeout: ['Сервис не ответил за 10 секунд. Повторите попытку.', 'The service did not respond within 10 seconds. Try again.'],
   network: ['Не удалось подключиться к сервису. Проверьте сеть.', 'Could not connect to the service. Check your network.'],
@@ -13,10 +14,18 @@ export const messages = {
 } as const;
 export function networkMessage(error: unknown, language: 'en' | 'ru') {
   const e = error as { code?: string; status?: number; message?: string } | null;
+  if (e?.code === 'clearWait') {
+    const seconds = Number((error as {seconds: number}).seconds);
+    const wait = Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
+    return language === 'ru' ? `Повторная очистка доступна через ${wait} (мин:сек).` : `You can clear all workouts again in ${wait} (min:sec).`;
+  }
   const status = e?.status;
   const code = e?.code ?? '';
   let kind: keyof typeof messages = 'unknown';
   if (code in messages && Object.hasOwn(messages, code)) kind = code as keyof typeof messages;
+  else if (code === 'HL500') kind = 'workoutLimit';
+  else if (code === 'HL030') return language === 'ru' ? 'Допустимо от 1 до 30 подходов.' : 'Use 1 to 30 sets.';
+  else if (code === 'HL100') return language === 'ru' ? 'Вес больше 0 и до 1000 кг, повторения от 1 до 100, целые.' : 'Use a weight above 0 and up to 1000 kg and 1 to 100 whole reps.';
   else if (['otp_expired','bad_jwt','session_not_found','refresh_token_not_found','invalid_credentials'].includes(code)) kind = 'invalidLogin';
   else if (status === 401 || code === 'PGRST301') kind = 'auth';
   else if (status === 403 || code === '42501') kind = 'permission';

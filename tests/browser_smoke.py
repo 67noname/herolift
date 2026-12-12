@@ -28,6 +28,7 @@ key = "sb-" + host.split(".")[0] + "-auth-token"
 workout = dict(id=uid,date=str(date.today()),sets=[dict(weight=42.5,reps=6)],
                feeling="excellent",tags=["Техника"],notes="My заметка")
 rows = [workout]
+exported = set()
 def serve(route):
     req = route.request
     path = req.url.split(host)[-1].split("?")[0]
@@ -42,10 +43,22 @@ def serve(route):
         from urllib.parse import urlparse, parse_qs
         query = parse_qs(urlparse(req.url).query)
         ids = query.get("id")
-        result = [r for r in rows if r["id"] == ids[0].removeprefix("eq.")] if ids else rows
+        if ids and ids[0].startswith("eq."):
+            result = [r for r in rows if r["id"] == ids[0][3:]]
+        else:
+            result = sorted((r for r in rows if not ids or r["id"] > ids[0][3:]), key=lambda r:r["id"])[:250]
     elif "/rpc/" in path:
         args = req.post_data_json
-        if path.endswith("create_workout_v1"):
+        if path.endswith("request_workout_export"):
+            fmt = args["p_format"]
+            result = 298 if fmt in exported else 0
+            exported.add(fmt)
+        elif path.endswith("clear_workouts_v1"):
+            result = 298 if "clear" in exported else 0
+            exported.add("clear")
+            if result == 0:
+                rows.clear()
+        elif path.endswith("create_workout_v1"):
             rows.append({k.removeprefix("p_"): v for k,v in args.items()})
             return route.abort()  # Commit succeeds, response is lost.
         elif path.endswith("edit_workout_v1"):
@@ -99,11 +112,17 @@ with sync_playwright() as pw, TemporaryDirectory() as directory:
                     check_size(page)
                     if name in ("Analytics","Аналитика"):
                         expect(page.locator("canvas")).to_have_count(2)
+                        for canvas in page.locator("canvas").all():
+                            assert canvas.evaluate("e => Math.abs(e.clientWidth-e.parentElement.clientWidth)<=1")
                         actual = page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--chart-1').trim().toLowerCase()")
                         assert actual == accent or actual == "#fff" and accent == "#ffffff", (theme,actual)
+        exported.clear()
         for fmt in ("PNG","Excel"):
             with page.expect_download() as event:
                 page.get_by_role("button",name=("Export " if en else "Экспорт ")+fmt).click()
+            page.get_by_role("button",name=("Export " if en else "Экспорт ")+fmt).click()
+            expect(page.get_by_role("dialog")).to_contain_text("4:58")
+            page.get_by_role("button",name="OK",exact=True).click()
             path = Path(directory)/event.value.suggested_filename
             event.value.save_as(path)
             if fmt == "Excel":
@@ -175,7 +194,7 @@ with sync_playwright() as pw, TemporaryDirectory() as directory:
         assert data.startswith(b'\x89PNG')
         assert int.from_bytes(data[16:20],"big")==int(icon["sizes"].split("x")[0])
         if icon["purpose"]=="maskable":
-            assert hashlib.sha256(data).hexdigest()=="7562ea70429902f463062ef186ce50860fd2cef6d5dc0d4330a3b55f3136ab50"
+            assert hashlib.sha256(data).hexdigest()=="38bfe22ba301fa6801be858708ac1abb68f0db72cf7afbf355850e2f4c873841"
     assert ctx.request.get(URL+"/favicon.ico").body()[:4] == b"\0\0\1\0"
     for http,msg in [(401,"Your session has expired."),(403,"You do not have permission"),(429,"Too many requests"),(500,"The server encountered an error"),(503,"The service is temporarily unavailable"),(400,"The database could not"),(0,"Could not connect to the service")]:
         pattern="**/rest/v1/workouts?*"
@@ -193,7 +212,40 @@ with sync_playwright() as pw, TemporaryDirectory() as directory:
     ctx.route("**/rest/v1/workouts?*", lambda route: None)
     started=time.monotonic()
     page.reload()
-    expect(page.get_by_text("The service did not respond within 10 seconds.",exact=False)).to_be_visible(timeout=16000)
+    expect(page.get_by_text("The service is not responding. Check your VPN connection",exact=False)).to_be_visible(timeout=16000)
     assert time.monotonic()-started >= 9.9
+    ctx.close()
+    # The last API page carries the only current workout and the personal best.
+    import uuid
+    rows[:] = [dict(workout, id=str(uuid.UUID(int=i+1)), date="2020-01-01",
+                    sets=[{"weight":1,"reps":1}]*30) for i in range(5000)]
+    rows[-1].update(date=str(date.today()), notes="last-page-marker",
+                    sets=[{"weight":1000,"reps":100}]*30)
+    ctx,page = open_session(browser,"en")
+    page.set_default_timeout(30000)
+    expect(page.get_by_text("5000",exact=True)).to_be_visible(timeout=30000)
+    tab(page,"History")
+    expect(page.get_by_role("button",name="Show more")).to_be_visible()
+    page.get_by_role("button",name="Show more").click()
+    tab(page,"Records")
+    expect(page.get_by_text("1,000",exact=True).first).to_be_visible()
+    tab(page,"Analytics")
+    for period in ("Week","Month"):
+        page.get_by_role("button",name=period,exact=True).click()
+        expect(page.locator("canvas")).to_have_count(2)
+        for canvas in page.locator("canvas").all():
+            assert canvas.evaluate("e => Math.abs(e.clientWidth-e.parentElement.clientWidth)<=1")
+    tab(page,"Settings")
+    exported.clear()
+    with page.expect_download(timeout=60000) as event:
+        page.get_by_role("button",name="Export Excel").click()
+    sheet=ZipFile(event.value.path()).read("xl/worksheets/sheet1.xml")
+    assert sheet.count(b"<row ")==5001 and b"last-page-marker" in sheet
+    for attempt in range(2):
+        page.get_by_role("button",name="Clear all data",exact=False).click()
+        page.get_by_role("button",name="Confirm",exact=True).click()
+        if attempt:
+            expect(page.get_by_role("dialog")).to_contain_text("4:58")
+    assert len(rows)==0
     browser.close()
 print("PASS: system locale, themes, layouts, exports, persistence, CRUD and offline recovery")

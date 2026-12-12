@@ -37,15 +37,7 @@ const bestSet = lastWorkout?.sets.length
     )
   : null;
 
-const currentBestWeight =
-  workouts.length > 0
-    ? Math.max(
-        ...workouts.flatMap((workout) =>
-          workout.sets.map((set) => set.weight)
-        )
-      )
-    : 0;
-
+const currentBestWeight = stats.personalBest;
 const maxWeight = currentBestWeight;
 
 const handleWorkoutSave = async (workout: Workout) => {

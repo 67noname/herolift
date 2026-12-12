@@ -29,6 +29,7 @@ export function HistoryPage({
 }: HistoryPageProps) {
   const { t, language, label, weight: weightText, dateText } = useLanguage();
 
+  const [visibleCount, setVisibleCount] = useState(50);
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [editingWorkout, setEditingWorkout] = useState<Workout | null>(
     null
@@ -280,7 +281,7 @@ export function HistoryPage({
               {emptyMessage}
             </p>
           ) : (
-            sortedWorkouts.map((workout, index) => {
+            sortedWorkouts.slice(0, visibleCount).map((workout, index) => {
               const isExpanded = expandedId === workout.id;
 
               const totalTonnage = workout.sets.reduce(
@@ -470,6 +471,11 @@ export function HistoryPage({
                 </motion.div>
               );
             })
+          )}
+          {visibleCount < sortedWorkouts.length && (
+            <button type="button" className="w-full rounded-xl bg-secondary p-3" onClick={() => setVisibleCount(n => n + 50)}>
+              {language === 'ru' ? 'Показать ещё' : 'Show more'}
+            </button>
           )}
         </div>
       </div>

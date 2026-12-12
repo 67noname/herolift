@@ -73,17 +73,9 @@ function usePreferences() {
   }, []);
   useEffect(() => {
     if (!ready) return;
-    const root = document.documentElement;
-    const update = () => {
-      const theme = root.dataset.theme || 'graphite';
-      document.querySelector('link[rel="manifest"]')?.setAttribute('href',
-        '/app-manifest?theme=' + encodeURIComponent(theme) + '&lang=' + language);
-    };
-    update();
-    const observer = new MutationObserver(update);
-    observer.observe(root, { attributes: true, attributeFilter: ['data-theme'] });
-    return () => observer.disconnect();
-  }, [ready, language]);
+    // Keep the installed manifest URL stable across theme and locale changes.
+    document.cookie = `herolift_display=${theme}.${language}; Path=/app-manifest; Max-Age=31536000; SameSite=Lax`;
+  }, [ready, language, theme]);
 
   async function setLanguage(next: Language) {
     localStorage.setItem('language', next);

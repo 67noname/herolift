@@ -31,7 +31,7 @@ export const metadata: Metadata = {
     ],
     apple: '/apple-touch-icon.png',
   },
-  manifest: '/app-manifest?theme=graphite&lang=ru',
+
 }
 
 export const viewport: Viewport = {
@@ -50,6 +50,7 @@ export default function RootLayout({
   return (
     <html lang="ru" suppressHydrationWarning className={`dark ${geistSans.variable} ${geistMono.variable} bg-background`}>
       <head>
+        <link rel="manifest" href="/app-manifest" crossOrigin="use-credentials" />
         <script dangerouslySetInnerHTML={{ __html: `
           const root = document.documentElement;
           try {

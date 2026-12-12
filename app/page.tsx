@@ -43,8 +43,10 @@ export default function App() {
   const loadingText = language === 'ru' ? 'Загрузка…' : 'Loading…';
   const issue = !online ? { code: 'offline' } : error;
   const status = <section className="min-h-[75dvh] grid place-content-center text-center gap-4 p-6" aria-live="polite">
-    <h1 className="text-3xl font-bold text-primary">HeroLift</h1>
-    <p>{issue ? networkMessage(issue, language) : loadingText}</p>
+    {Boolean(issue) && <h1 className="text-3xl font-bold text-primary">HeroLift</h1>}
+    <p>{(issue as {code?: string})?.code === 'timeout'
+      ? language === 'ru' ? 'Сервис не отвечает. Проверьте подключение VPN и попробуйте снова' : 'The service is not responding. Check your VPN connection and try again.'
+      : issue ? networkMessage(issue, language) : loadingText}</p>
     {Boolean(issue) && <button className="bg-primary text-primary-foreground rounded-full py-3 px-5" onClick={() => {
       setOnline(navigator.onLine); if (error) retry();
     }}>{language === 'ru' ? 'Повторить' : 'Try again'}</button>}
