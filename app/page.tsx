@@ -42,9 +42,9 @@ export default function App() {
   }, [retry, error]);
   const loadingText = language === 'ru' ? 'Загрузка…' : 'Loading…';
   const issue = !online ? { code: 'offline' } : error;
-  const status = <section className="min-h-[75dvh] grid place-content-center text-center gap-4 p-6" aria-live="polite">
+  const status = <section className={`grid justify-center text-center gap-4 p-6 ${issue ? 'min-h-[75dvh] content-center' : 'min-h-[85dvh] content-end'}`} aria-live="polite">
     {Boolean(issue) && <h1 className="text-3xl font-bold text-primary">HeroLift</h1>}
-    <p className={issue ? undefined : "mt-[min(42dvh,20rem)]"}>{(issue as {code?: string})?.code === 'timeout'
+    <p>{(issue as {code?: string})?.code === 'timeout'
       ? timeoutMessage(language)
       : issue ? networkMessage(issue, language) : loadingText}</p>
     {Boolean(issue) && <button className="bg-primary text-primary-foreground rounded-full py-3 px-5" onClick={() => {
