@@ -19,12 +19,12 @@ export const metadata: Metadata = {
     icon: [
       { url: '/favicon.ico?v=2', sizes: '16x16 32x32 48x48', type: 'image/x-icon' },
       {
-        url: '/icon-192.png?v=5',
+        url: '/icon-192.png?v=6',
         sizes: '192x192',
         type: 'image/png',
       },
       {
-        url: '/icon-512.png?v=5',
+        url: '/icon-512.png?v=6',
         sizes: '512x512',
         type: 'image/png',
       },

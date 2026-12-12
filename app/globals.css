@@ -318,3 +318,8 @@ input[type='date']::-webkit-calendar-picker-indicator { margin-inline-end: .25re
 .hero-dialog button { border-radius: 2rem; padding: .5rem 1rem; background: var(--muted); }
 .hero-dialog button:last-child { background: var(--primary); color: var(--primary-foreground); }
 html.theme-changing *, html.theme-changing, html.theme-changing *::before, html.theme-changing *::after { transition-duration: 0s !important; }
+
+@media (display-mode: standalone) {
+  .pwa-loading { animation: reveal-loading 320ms step-end; }
+  @keyframes reveal-loading { from { opacity: 0; } to { opacity: 1; } }
+}

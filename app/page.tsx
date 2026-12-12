@@ -42,7 +42,7 @@ export default function App() {
   }, [retry, error]);
   const loadingText = language === 'ru' ? 'Загрузка…' : 'Loading…';
   const issue = !online ? { code: 'offline' } : error;
-  const status = <section className={`grid justify-center text-center gap-4 p-6 ${issue ? 'min-h-[75dvh] content-center' : 'min-h-[85dvh] content-end'}`} aria-live="polite">
+  const status = <section className={`grid justify-center text-center gap-4 p-6 ${issue ? 'min-h-[75dvh] content-center' : 'pwa-loading min-h-[calc(100dvh-6rem-env(safe-area-inset-bottom))] content-center'}`} aria-live="polite">
     {Boolean(issue) && <h1 className="text-3xl font-bold text-primary">HeroLift</h1>}
     <p>{(issue as {code?: string})?.code === 'timeout'
       ? timeoutMessage(language)
@@ -59,9 +59,9 @@ export default function App() {
 
   if (authLoading) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="text-center translate-y-[min(25dvh,10rem)]">
-          <div className="w-12 h-12 rounded-full border-2 border-primary border-t-transparent animate-spin mx-auto mb-4" />
+      <div className="pwa-loading min-h-dvh bg-background flex items-center justify-center">
+        <div className="relative text-center">
+          <div className="w-12 h-12 rounded-full border-2 border-primary border-t-transparent animate-spin absolute bottom-full left-1/2 -translate-x-1/2 mb-4" />
           <p className="text-muted-foreground">{loadingText}</p>
         </div>
       </div>

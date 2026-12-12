@@ -177,6 +177,9 @@ with sync_playwright() as pw, TemporaryDirectory() as directory:
     cold = ctx.new_page()
     cold.goto(URL)
     expect(cold.get_by_text("Check your internet connection.")).to_be_visible()
+    cold.evaluate("document.fonts.ready")
+    assert cold.locator("h1").evaluate("e => getComputedStyle(e).fontFamily.startsWith('Geist')")
+    assert cold.evaluate("Array.from(document.fonts).some(f => f.family === 'Geist' && f.status === 'loaded')")
     cold.close()
     ctx.set_offline(False)
     tab(page,"Settings")
@@ -195,7 +198,7 @@ with sync_playwright() as pw, TemporaryDirectory() as directory:
         assert data.startswith(b'\x89PNG')
         assert int.from_bytes(data[16:20],"big")==int(icon["sizes"].split("x")[0])
         if icon["purpose"]=="maskable":
-            assert hashlib.sha256(data).hexdigest()=="56fba640122f439907e78979480e16ab5a125d2d7402ebf2f13d6fcefc364de3"
+            assert hashlib.sha256(data).hexdigest()=="f50f2a15d68564534ed607fe58a67f9408714bc87d18b4b930fe9602b36bed4d"
     assert ctx.request.get(URL+"/favicon.ico").body()[:4] == b"\0\0\1\0"
     for http,msg in [(401,"Your session has expired."),(403,"You do not have permission"),(429,"Too many requests"),(500,"The server encountered an error"),(503,"The service is temporarily unavailable"),(400,"The database could not"),(0,"Could not connect to the service")]:
         pattern="**/rest/v1/workouts?*"

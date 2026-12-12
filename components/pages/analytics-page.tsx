@@ -9,6 +9,7 @@ import { motion } from 'framer-motion';
 import { Line, Bar } from 'react-chartjs-2';
 import {
   Chart as ChartJS,
+  type Plugin,
   CategoryScale,
   LinearScale,
   PointElement,
@@ -30,6 +31,14 @@ ChartJS.register(
   Tooltip,
   Legend
 );
+
+const responsiveBars: Plugin<'bar'> = {
+  id: 'responsiveTonnageBars',
+  beforeUpdate(chart) {
+    // Preserve the phone proportions and grow the cap with the actual canvas.
+    chart.data.datasets[0].maxBarThickness = Math.min(96, Math.max(36, chart.width * 0.1));
+  },
+};
 
 interface AnalyticsPageProps {
   workouts: Workout[];
@@ -99,7 +108,6 @@ const stats = calculateStats(periodWorkouts);
         borderColor: color('chart-2'),
         borderWidth: 1,
         borderRadius: 8,
-        maxBarThickness: 36,
       },
     ],
   };
@@ -220,7 +228,7 @@ const stats = calculateStats(periodWorkouts);
           >
             <h3 className="font-semibold neon-text mb-4">{t.ui.tonnageByWorkout}</h3>
             <div className="relative w-full min-w-0 h-52 sm:h-64 lg:h-[300px]">
-              <Bar data={barChartConfig} options={chartOptions} />
+              <Bar plugins={[responsiveBars]} data={barChartConfig} options={chartOptions} />
             </div>
           </motion.div>
         </>

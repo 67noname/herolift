@@ -1,7 +1,8 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#050505"><title>HeroLift</title>
 <style>
-html,body{scrollbar-width:none}::-webkit-scrollbar{display:none}:root{color-scheme:dark;--bg:#050505;--accent:#a8ff35}html[data-theme=green]{--bg:#07120a;--accent:#3dff78}html[data-theme=mono]{--bg:#000;--accent:#fff}body{margin:0;background:var(--bg);color:#fff;font:1rem system-ui;display:grid;min-height:100dvh;place-content:center;text-align:center;padding-inline:1rem}h1{color:var(--accent)}button{background:var(--accent);color:var(--bg);padding:.85rem 2rem;border:0;border-radius:2rem;font:inherit}
+@font-face{font-family:Geist;src:url(/fonts/geist-latin.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+html,body{scrollbar-width:none}::-webkit-scrollbar{display:none}:root{color-scheme:dark;--bg:#050505;--accent:#a8ff35}html[data-theme=green]{--bg:#07120a;--accent:#3dff78}html[data-theme=mono]{--bg:#000;--accent:#fff}body{margin:0;background:var(--bg);color:#fff;font:1rem system-ui;display:grid;min-height:100dvh;place-content:center;text-align:center;padding-inline:1rem}h1{font-family:Geist,system-ui,sans-serif;font-size:1.875rem;line-height:2.25rem;font-weight:700;color:var(--accent)}button{background:var(--accent);color:var(--bg);padding:.85rem 2rem;border:0;border-radius:2rem;font:inherit}
 </style><script>
 const root=document.documentElement;
 root.dataset.theme=localStorage.getItem('theme')||'graphite';
