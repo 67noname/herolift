@@ -102,7 +102,7 @@ export function DateInput({ value, onValueChange, ...props }: DateInputProps) {
                   onClick={() => select(iso)}>{index + 1}</button>;
               })}
             </div>
-            <button type="button" className="mt-1 px-2 py-1 text-primary" onClick={() => select('')}>{english ? 'Clear' : 'Очистить'}</button>
+            <button type="button" className="mt-1 ms-2 mb-2 px-2 py-1 text-primary" onClick={() => select('')}>{english ? 'Clear' : 'Очистить'}</button>
           </Popover.Popup>
         </Popover.Positioner>
       </Popover.Portal>
