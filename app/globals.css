@@ -296,6 +296,17 @@ input[type='date']::-webkit-calendar-picker-indicator { margin-inline-end: .25re
 
 .date-control { display: block; position: relative; min-width: 0; }
 .date-control input { appearance: none; padding-inline-end: 2.75rem; }
+/* Native date inputs use the device locale for their empty segments. */
+.date-control[data-empty-hint]:not(:focus-within) input { color: transparent; }
+.date-control[data-empty-hint]:not(:focus-within)::after {
+  content: attr(data-empty-hint);
+  position: absolute;
+  inset-inline-start: calc(1rem + 1px);
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  color: var(--foreground);
+}
 .date-control svg {
   position: absolute;
   inset-inline-end: 1rem;

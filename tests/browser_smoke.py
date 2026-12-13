@@ -102,7 +102,8 @@ with sync_playwright() as pw, TemporaryDirectory() as directory:
         page.get_by_role("button",name=language,exact=True).click()
         en = language == "English"
         for theme,color,accent in [("Graphite","#050505","#a8ff35"),("Hero Green","#07120a","#3dff78"),("Hero Mono","#000000","#ffffff")]:
-            page.get_by_role("button",name=theme,exact=True).click()
+            theme_label = theme if en else {"Graphite":"Графитовый","Hero Green":"Зелёный","Hero Mono":"Чёрный"}[theme]
+            page.get_by_role("button",name=theme_label,exact=True).click()
             assert page.locator('meta[name="theme-color"]').get_attribute("content").lower() == color
             installed = page.evaluate("fetch(document.querySelector('link[rel=manifest]').href).then(r=>r.json())")
             assert installed["theme_color"] == color and installed["lang"] == ("en" if en else "ru")

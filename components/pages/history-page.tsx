@@ -219,6 +219,8 @@ export function HistoryPage({
                 {t.ui.from}
 
                 <DateInput
+                  emptyHint={language === 'en' ? 'mm/dd/yyyy' : 'дд.мм.гггг'}
+                  lang={language === 'en' ? 'en-US' : 'ru-RU'}
                   value={dateFrom}
                   aria-invalid={invalidDateRange}
                   aria-describedby={
@@ -238,6 +240,8 @@ export function HistoryPage({
                 {t.ui.through}
 
                 <DateInput
+                  emptyHint={language === 'en' ? 'mm/dd/yyyy' : 'дд.мм.гггг'}
+                  lang={language === 'en' ? 'en-US' : 'ru-RU'}
                   value={dateTo}
                   aria-invalid={invalidDateRange}
                   aria-describedby={

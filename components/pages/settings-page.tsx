@@ -471,7 +471,7 @@ export function SettingsPage({
                   : 'text-muted-foreground'
               }`}
             >
-              Graphite
+              {language === 'ru' ? 'Графитовый' : 'Graphite'}
             </button>
 
             <button
@@ -484,7 +484,7 @@ export function SettingsPage({
                   : 'text-muted-foreground'
               }`}
             >
-              Hero Green
+              {language === 'ru' ? 'Зелёный' : 'Hero Green'}
             </button>
 
             <button
@@ -497,7 +497,7 @@ export function SettingsPage({
                   : 'text-muted-foreground'
               }`}
             >
-              Hero Mono
+              {language === 'ru' ? 'Чёрный' : 'Hero Mono'}
             </button>
           </div>
         </div>
