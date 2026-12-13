@@ -276,15 +276,6 @@
 
 * { scrollbar-width: none; }
 *::-webkit-scrollbar { display: none; }
-input[type='date'] {
-  display: block;
-  min-width: 0;
-  max-width: 100%;
-  min-height: 2.75rem;
-  padding-inline: 1rem;
-  color-scheme: dark;
-}
-input[type='date']::-webkit-calendar-picker-indicator { margin-inline-end: .25rem; }
 [role='dialog'] { overscroll-behavior: contain; padding-bottom: env(safe-area-inset-bottom); }
 @media (max-width: 360px) {
   [role='dialog'] .grid-cols-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -295,33 +286,8 @@ input[type='date']::-webkit-calendar-picker-indicator { margin-inline-end: .25re
 }
 
 .date-control { display: block; position: relative; min-width: 0; }
-.date-control input { appearance: none; padding-inline-end: 2.75rem; }
-/* Native date inputs use the device locale for their empty segments. */
-.date-control[data-empty-hint]:not(:focus-within) input { color: transparent; }
-.date-control[data-empty-hint]:not(:focus-within)::after {
-  content: attr(data-empty-hint);
-  position: absolute;
-  inset-inline-start: calc(1rem + 1px);
-  top: 50%;
-  transform: translateY(-50%);
-  pointer-events: none;
-  color: var(--foreground);
-}
-.date-control svg {
-  position: absolute;
-  inset-inline-end: 1rem;
-  top: 50%;
-  transform: translateY(-50%);
-  pointer-events: none;
-}
-.date-control input::-webkit-calendar-picker-indicator {
-  position: absolute;
-  inset-inline-end: .5rem;
-  width: 2rem;
-  height: 100%;
-  opacity: 0;
-  cursor: pointer;
-}
+.date-control input { min-height: 2.75rem; padding-inline: 1rem 2.75rem; }
+.date-toggle { position: absolute; inset-inline-end: 0; top: 0; height: 100%; width: 2.75rem; display: grid; place-items: center; color: var(--muted-foreground); }
 
 .hero-dialog { margin: auto; width: min(90vw, 26rem); padding: 1.5rem; border-radius: 1.25rem; background: var(--card); color: var(--foreground); border: 1px solid var(--border); }
 .hero-dialog::backdrop { background: rgb(0 0 0 / 65%); }

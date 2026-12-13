@@ -219,8 +219,6 @@ export function HistoryPage({
                 {t.ui.from}
 
                 <DateInput
-                  emptyHint={language === 'en' ? 'mm/dd/yyyy' : 'дд.мм.гггг'}
-                  lang={language === 'en' ? 'en-US' : 'ru-RU'}
                   value={dateFrom}
                   aria-invalid={invalidDateRange}
                   aria-describedby={
@@ -228,8 +226,8 @@ export function HistoryPage({
                       ? 'history-date-error'
                       : undefined
                   }
-                  onChange={(event) => {
-                    setDateFrom(event.target.value);
+                  onValueChange={(iso) => {
+                    setDateFrom(iso);
                     setExpandedId(null);
                   }}
                   className="mt-2 block w-full min-w-0 bg-background border border-border/50 rounded-xl px-2 py-3 text-sm text-foreground focus:outline-none focus:border-primary"
@@ -240,8 +238,6 @@ export function HistoryPage({
                 {t.ui.through}
 
                 <DateInput
-                  emptyHint={language === 'en' ? 'mm/dd/yyyy' : 'дд.мм.гггг'}
-                  lang={language === 'en' ? 'en-US' : 'ru-RU'}
                   value={dateTo}
                   aria-invalid={invalidDateRange}
                   aria-describedby={
@@ -249,8 +245,8 @@ export function HistoryPage({
                       ? 'history-date-error'
                       : undefined
                   }
-                  onChange={(event) => {
-                    setDateTo(event.target.value);
+                  onValueChange={(iso) => {
+                    setDateTo(iso);
                     setExpandedId(null);
                   }}
                   className="mt-2 block w-full min-w-0 bg-background border border-border/50 rounded-xl px-2 py-3 text-sm text-foreground focus:outline-none focus:border-primary"

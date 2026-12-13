@@ -146,7 +146,7 @@ with sync_playwright() as pw, TemporaryDirectory() as directory:
     for width in (320,390,430,1280):
         page.set_viewport_size({"width":width,"height":844})
         check_size(page)
-        bounds=editor.locator("input[type=date]").bounding_box()
+        bounds=editor.locator(".date-control input").bounding_box()
         arrow=editor.locator(".date-control svg").bounding_box()
         assert bounds["x"]+bounds["width"]-arrow["x"]-arrow["width"]>=12
         assert editor.evaluate("e=>getComputedStyle(e).scrollbarWidth")=="none"

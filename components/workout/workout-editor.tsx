@@ -212,7 +212,7 @@ const tagOptions = [
             <span aria-hidden="true" className="me-1.5">📅</span>{t.editor.date}
             <DateInput
               value={date}
-              onChange={(event) => setDate(event.target.value)}
+              onValueChange={setDate}
               className={`${inputClass} mt-2`}
             />
           </label>
